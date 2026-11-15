@@ -1214,25 +1214,167 @@
       "note": "Hackathon dataset provided by DQLab (Discovering Sales Performance Root Cause Analysis, June 2026). Only the filter is shown; the full query stays private out of respect for the hackathon."
     },
     {
-      "slug": "lpg-distribution",
+      "slug": "umkm-logistics",
       "code": "T1-01",
+      "rack": "data",
+      "kind": "Public data",
+      "year": "2026",
+      "doc": "delivery",
+      "title": "Closer to abroad",
+      "titleAccent": "than the next island",
+      "short": "UMKM inter-island logistics dashboard",
+      "summary": "An interactive dashboard on why Indonesia's online small businesses rarely ship beyond their own island, and where a fix should start.",
+      "cardPoints": [
+        "**38 provinces**, 13 flagged as priority",
+        "Single parcels up to **14x** dearer per kg than consolidated sea cargo"
+      ],
+      "lede": "Indonesia's small online businesses are already selling online, but their goods stay on the island they were made on. This dashboard puts the provincial data behind that story in one place: who is most locked in, what crossing costs, and where consolidation should start.",
+      "meta": [
+        {
+          "label": "Stack",
+          "value": "Supabase (Postgres, read-only RLS), HTML/JS, Cloudflare Pages"
+        },
+        {
+          "label": "Data",
+          "value": "BPS E-Commerce Statistics 2024, World Bank Enterprise Survey 2023, J&T published rates"
+        },
+        {
+          "label": "Programme",
+          "value": "Final project, Data Analytics, Creative Technology Future Talents"
+        }
+      ],
+      "visual": "image",
+      "image": "umkm-logistik-fig.jpg",
+      "visualCaption": "38 PROVINCES · lock-in index against shipping as main obstacle",
+      "numbers": [
+        {
+          "value": 38,
+          "prefix": "",
+          "suffix": "",
+          "comma": false,
+          "label": "provinces, filterable and clickable"
+        },
+        {
+          "value": 13,
+          "prefix": "",
+          "suffix": "",
+          "comma": false,
+          "label": "priority provinces for consolidation points"
+        },
+        {
+          "value": 534393,
+          "prefix": "",
+          "suffix": "",
+          "comma": true,
+          "label": "online businesses in those provinces"
+        },
+        {
+          "value": 14,
+          "prefix": "",
+          "suffix": "x",
+          "comma": false,
+          "label": "single parcel vs sea cargo per kg, to Jayapura"
+        }
+      ],
+      "problem": {
+        "title": "Online, but stuck at home",
+        "text": "In every region outside Java, at least 95 of 100 online businesses on average do not ship to another island. In East Nusa Tenggara, more of them ship abroad (3.87%) than to Java (2.78%)."
+      },
+      "approach": {
+        "title": "One index, three questions",
+        "text": "An island lock-in index per province (100 minus the share of businesses serving other islands, a lower bound), set against shipping cost and against the share of businesses that name delivery as their main obstacle. Each claim was tested against its source before it stayed in."
+      },
+      "result": {
+        "title": "Start where it hurts most",
+        "text": "The most locked-in provinces are also the ones that struggle most to ship. In Maluku and Papua the index is 97.00 and 10.58% of businesses name delivery as the main obstacle, twice Java's 4.97%. That puts 13 provinces in the priority quadrant for shared consolidation points."
+      },
+      "detailTitle": "Three findings,",
+      "detailAccent": "one fix each",
+      "details": [
+        {
+          "type": "table",
+          "columns": [
+            "Finding",
+            "What the data shows"
+          ],
+          "rows": [
+            [
+              "01",
+              "Locked market",
+              "95 of 100 online businesses outside Java do not ship to another island (BPS 2024, appendix 23)"
+            ],
+            [
+              "02",
+              "Cost of crossing",
+              "1 kg parcels to Kupang cost 7 to 14x, and to Jayapura 14x, more per kg than sea cargo from 50 kg. 20.3% of Indonesian firms report bribe requests, against 12.8% in East Asia and Pacific"
+            ],
+            [
+              "03",
+              "Who is hit hardest",
+              "Locked-in provinces also name delivery as the main obstacle most often; 13 sit in the priority quadrant"
+            ]
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "title": "Interactive, not a poster",
+              "text": "A sticky filter bar for region, priority provinces and search. Clicking a province highlights it in every chart and opens a card with its rank out of 38 and position against the median.",
+              "fix": "KPIs recompute as weighted averages for the filtered set"
+            },
+            {
+              "title": "Claims that did not survive",
+              "text": "A backhaul imbalance claim was dropped after BPS sea transport data showed no consistent pattern, and a parcel weight claim was dropped for lack of a source.",
+              "fix": "Limits of each dataset are printed under its chart"
+            },
+            {
+              "title": "Fails soft",
+              "text": "The site reads from Supabase with a read-only key and falls back to a static JSON copy of the same data if the database is unreachable.",
+              "fix": "Seed SQL and raw CSVs are in the public repo"
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Code and data",
+          "text": "Public repository: github.com/Ferdyfi24/umkm-logistik-terkunci"
+        }
+      ],
+      "tags": [
+        "Supabase",
+        "PostgreSQL",
+        "JavaScript",
+        "Cloudflare Pages",
+        "Public data",
+        "Data storytelling"
+      ],
+      "link": {
+        "label": "Open the live dashboard",
+        "url": "https://umkm-logistik-terkunci.pages.dev"
+      },
+      "note": "Built on public data only: BPS, World Bank and published courier rates checked on 5 Nov 2026. Courier and cargo rates are indicative, so the price gap is an upper bound. The dashboard text is in Indonesian. Recommendations are evidence-based proposals, not tested in Indonesia."
+    },
+    {
+      "slug": "lpg-distribution",
+      "code": "T1-02",
       "rack": "data",
       "kind": "Simulated data",
       "year": "2026",
       "doc": "delivery",
-      "title": "LPG distribution",
-      "titleAccent": "efficiency",
-      "short": "LPG distribution efficiency",
-      "summary": "Demand against fulfilment, return rate and delivery speed for a 3 kg LPG sub-agent in West Sumatra.",
+      "title": "LPG sub-agent",
+      "titleAccent": "diagnose, forecast, segment",
+      "short": "LPG sub-agent analytics",
+      "summary": "One 3 kg LPG sub-agent in West Sumatra, four steps: find where distribution leaks, forecast demand per area, segment the accounts, and put it all in one app.",
       "cardPoints": [
-        "**250 accounts** over 18 months",
-        "Delivery from about **1.5 days** in Area A to **3.1 days** in Area C"
+        "**250 accounts**, 18 months, 3 areas",
+        "Delivery **1.5 vs 3.1 days**, a forecast method per area, **4 segments**, one Streamlit app"
       ],
-      "lede": "Demand against fulfilment, return rate and delivery speed for a Pertamina-authorized 3 kg LPG sub-agent in Tanah Datar, West Sumatra.",
+      "lede": "A Pertamina-authorized 3 kg LPG sub-agent in Tanah Datar, West Sumatra. First I measured where distribution was uneven, leaky or slow. Then I forecast monthly demand per area, segmented the 250 accounts by how they buy, and put all three in one Streamlit app so the answers can be explored instead of read.",
       "meta": [
         {
           "label": "Stack",
-          "value": "Python, pandas, Matplotlib, Seaborn"
+          "value": "Python, pandas, scikit-learn, Matplotlib, Seaborn, Streamlit"
         },
         {
           "label": "Period",
@@ -1240,7 +1382,7 @@
         },
         {
           "label": "Scale",
-          "value": "About 2,000 cylinders a month"
+          "value": "About 2,000 cylinders a month, 250 accounts"
         }
       ],
       "visual": "lpg",
@@ -1265,30 +1407,30 @@
           "prefix": "",
           "suffix": "",
           "comma": false,
-          "label": "coverage areas"
+          "label": "forecast methods scored on MAE and MAPE"
         },
         {
-          "value": 5,
+          "value": 4,
           "prefix": "",
           "suffix": "",
           "comma": false,
-          "label": "charts for allocation and reorders"
+          "label": "account segments, each with an action"
         }
       ],
       "problem": {
         "title": "Uneven, leaky, competitive",
-        "text": "Demand was uneven across three coverage areas, some cylinders came back leaking or defective, and neighbouring agents competed on delivery speed."
+        "text": "Demand was uneven across three coverage areas, some cylinders came back leaking or defective, and neighbouring agents competed on delivery speed. Every monthly allocation was a guess, and every account got the same treatment."
       },
       "approach": {
-        "title": "Five analyses",
-        "text": "Demand against fulfilment, demand variance per area with the coefficient of variation, return rate against a 0.5% per cycle benchmark, delivery speed per area, and the top and bottom retailers."
+        "title": "Diagnose, forecast, segment, ship",
+        "text": "Step 1: demand against fulfilment, demand variance, return rate against a 0.5% per cycle benchmark, delivery speed per area. Step 2: SMA-3, WMA-3 and exponential smoothing per area, scored on MAE and MAPE. Step 3: RFM scores in quintiles, then K-Means with k = 4. Step 4: one Streamlit app with filters and a smoothing slider."
       },
       "result": {
-        "title": "Where to spend the effort",
-        "text": "Delivery took about 1.5 days in Area A and 3.1 days in Area C. The charts point allocation and reorder planning at the areas that need it."
+        "title": "Where, how much, and for whom",
+        "text": "Delivery took about 1.5 days in Area A and 3.1 days in Area C, so effort goes to the slow fringe first. The best method per area gives a June to August 2026 projection for allocation, and four segments (Champions, Loyal, At Risk, Lost) each get their own delivery priority."
       },
-      "detailTitle": "Three areas,",
-      "detailAccent": "three speeds",
+      "detailTitle": "Four steps,",
+      "detailAccent": "one dataset",
       "details": [
         {
           "type": "table",
@@ -1313,96 +1455,7 @@
               "About 3.1 days"
             ]
           ]
-        }
-      ],
-      "tags": [
-        "Python",
-        "pandas",
-        "Matplotlib",
-        "Seaborn"
-      ],
-      "link": {
-        "label": "View code on GitHub",
-        "url": "https://github.com/Ferdyfi24/lgp-distribution-analysis"
-      },
-      "note": "Dataset simulated from my own experience as distribution and operations staff at the sub-agent. Figures follow realistic operating parameters, not real records."
-    },
-    {
-      "slug": "lpg-forecast",
-      "code": "T1-02",
-      "rack": "data",
-      "kind": "Simulated data",
-      "year": "2026",
-      "doc": "delivery",
-      "title": "LPG demand",
-      "titleAccent": "forecasting",
-      "short": "LPG demand forecasting",
-      "summary": "Which simple method forecasts monthly demand per area best, to time allocation and reorders.",
-      "cardPoints": [
-        "SMA-3, WMA-3 and exponential smoothing compared on **MAE and MAPE**"
-      ],
-      "lede": "Which simple method forecasts monthly LPG demand per area best, so allocation and reorders can be timed.",
-      "meta": [
-        {
-          "label": "Stack",
-          "value": "Python, pandas, NumPy"
         },
-        {
-          "label": "Period",
-          "value": "Dec 2024 to May 2026"
-        },
-        {
-          "label": "Scored on",
-          "value": "MAE and MAPE"
-        }
-      ],
-      "visual": "fc",
-      "visualCaption": "ACTUAL vs SMA-3, WMA-3, SES",
-      "numbers": [
-        {
-          "value": 3,
-          "prefix": "",
-          "suffix": "",
-          "comma": false,
-          "label": "methods compared"
-        },
-        {
-          "value": 18,
-          "prefix": "",
-          "suffix": "",
-          "comma": false,
-          "label": "months of history"
-        },
-        {
-          "value": 3,
-          "prefix": "",
-          "suffix": "",
-          "comma": false,
-          "label": "areas forecast separately"
-        },
-        {
-          "value": 3,
-          "prefix": "",
-          "suffix": "",
-          "comma": false,
-          "label": "months projected ahead"
-        }
-      ],
-      "problem": {
-        "title": "Allocation is a forecast",
-        "text": "Every monthly allocation is a guess about next month. A better guess means fewer empty shelves and less stock sitting in the wrong area."
-      },
-      "approach": {
-        "title": "Simple methods, scored honestly",
-        "text": "Three methods any operator can explain, run per area and scored on mean absolute error and mean absolute percentage error."
-      },
-      "result": {
-        "title": "A method per area",
-        "text": "The most accurate method for each area, and a three-month projection from June to August 2026 for allocation planning."
-      },
-      "detailTitle": "The three",
-      "detailAccent": "methods",
-      "details": [
         {
           "type": "table",
           "columns": [
@@ -1426,89 +1479,7 @@
               "Alpha 0.4: recent months count more, older months fade"
             ]
           ]
-        }
-      ],
-      "tags": [
-        "Python",
-        "Forecasting",
-        "MAE / MAPE",
-        "Planning"
-      ],
-      "link": {
-        "label": "View code on GitHub",
-        "url": "https://github.com/Ferdyfi24/-lgp-demand-forecasting"
-      },
-      "note": "Dataset simulated from real operating experience. For portfolio purposes."
-    },
-    {
-      "slug": "rfm",
-      "code": "T1-03",
-      "rack": "data",
-      "kind": "Simulated data",
-      "year": "2026",
-      "doc": "count",
-      "title": "Customer",
-      "titleAccent": "segmentation",
-      "short": "Customer segmentation (RFM)",
-      "summary": "Segmenting buyers to prioritise deliveries and catch accounts that are slipping away.",
-      "cardPoints": [
-        "RFM scores, then **K-Means with k = 4** across **250 accounts**"
-      ],
-      "lede": "Segmenting 250 distribution accounts by how recently, how often and how much they buy, to prioritise deliveries and catch accounts that are slipping away.",
-      "meta": [
-        {
-          "label": "Stack",
-          "value": "Python, scikit-learn, Seaborn"
         },
-        {
-          "label": "Method",
-          "value": "RFM, then K-Means"
-        },
-        {
-          "label": "Scale",
-          "value": "250 accounts"
-        }
-      ],
-      "visual": "rfm",
-      "visualCaption": "250 accounts · K-Means, k = 4",
-      "numbers": [
-        {
-          "value": 250,
-          "prefix": "",
-          "suffix": "",
-          "comma": false,
-          "label": "accounts segmented"
-        },
-        {
-          "value": 4,
-          "prefix": "",
-          "suffix": "",
-          "comma": false,
-          "label": "segments, k chosen by elbow and silhouette"
-        },
-        {
-          "value": 5,
-          "prefix": "",
-          "suffix": "",
-          "comma": false,
-          "label": "score levels for each of R, F and M"
-        }
-      ],
-      "problem": {
-        "title": "Not every account is equal",
-        "text": "With limited trucks and cylinders, treating every account the same means the best ones wait and the fading ones go unnoticed."
-      },
-      "approach": {
-        "title": "Score, then cluster",
-        "text": "Recency, frequency and monetary value per account, scored in quintiles, then K-Means with k = 4, chosen with the elbow method and silhouette score."
-      },
-      "result": {
-        "title": "A plan per segment",
-        "text": "Champions, Loyal, At Risk and Lost, each with its own action for delivery priority and account follow-up."
-      },
-      "detailTitle": "What each segment",
-      "detailAccent": "gets",
-      "details": [
         {
           "type": "cards",
           "items": [
@@ -1529,89 +1500,7 @@
               "text": "Check if reactivation is worth it; move quota to active accounts."
             }
           ]
-        }
-      ],
-      "tags": [
-        "Python",
-        "scikit-learn",
-        "K-Means",
-        "RFM"
-      ],
-      "link": {
-        "label": "View code on GitHub",
-        "url": "https://github.com/Ferdyfi24/lgp-rfm-segmentation"
-      },
-      "note": "Dataset simulated from real operating experience. For portfolio purposes."
-    },
-    {
-      "slug": "ops-dashboard",
-      "code": "T1-04",
-      "rack": "data",
-      "kind": "Simulated data",
-      "year": "2026",
-      "doc": "receipt",
-      "title": "Ops & SCM",
-      "titleAccent": "dashboard",
-      "short": "Ops & SCM dashboard",
-      "summary": "The three LPG studies in one Streamlit app, with an adjustable smoothing factor for the forecast.",
-      "cardPoints": [
-        "Four pages: overview, distribution, forecasting, segmentation"
-      ],
-      "lede": "The three LPG studies in one Streamlit app, so the analysis can be explored instead of read.",
-      "meta": [
-        {
-          "label": "Stack",
-          "value": "Streamlit, Python, scikit-learn"
         },
-        {
-          "label": "Pages",
-          "value": "4"
-        },
-        {
-          "label": "Data",
-          "value": "Simulated, generated in the app"
-        }
-      ],
-      "visual": "dash",
-      "visualCaption": "Streamlit · four pages",
-      "numbers": [
-        {
-          "value": 4,
-          "prefix": "",
-          "suffix": "",
-          "comma": false,
-          "label": "pages"
-        },
-        {
-          "value": 3,
-          "prefix": "",
-          "suffix": "",
-          "comma": false,
-          "label": "studies in one place"
-        },
-        {
-          "value": 250,
-          "prefix": "",
-          "suffix": "",
-          "comma": false,
-          "label": "accounts"
-        }
-      ],
-      "problem": {
-        "title": "Three studies, three files",
-        "text": "Distribution, forecasting and segmentation each lived in their own script and charts."
-      },
-      "approach": {
-        "title": "One app with controls",
-        "text": "A filter by area, a smoothing slider for the forecast, an area picker, and a segment filter on the account table."
-      },
-      "result": {
-        "title": "Ask it, do not read it",
-        "text": "The best forecasting method is picked by MAPE for whatever area is selected, and each segment comes with its recommended action."
-      },
-      "detailTitle": "What is",
-      "detailAccent": "on each page",
-      "details": [
         {
           "type": "table",
           "columns": [
@@ -1640,23 +1529,31 @@
               "Segment sizes, frequency against volume, actions, and the account list per segment"
             ]
           ]
+        },
+        {
+          "type": "callout",
+          "title": "Code",
+          "text": "Distribution: github.com/Ferdyfi24/lgp-distribution-analysis · Forecast: github.com/Ferdyfi24/-lgp-demand-forecasting · Segmentation: github.com/Ferdyfi24/lgp-rfm-segmentation · App: github.com/Ferdyfi24/ops-scm-dashboard"
         }
       ],
       "tags": [
-        "Streamlit",
         "Python",
         "pandas",
-        "scikit-learn"
+        "Forecasting",
+        "MAE / MAPE",
+        "K-Means",
+        "RFM",
+        "Streamlit"
       ],
       "link": {
-        "label": "View code on GitHub",
+        "label": "View the app code on GitHub",
         "url": "https://github.com/Ferdyfi24/ops-scm-dashboard"
       },
-      "note": "Data is simulated inside the app from realistic operating parameters."
+      "note": "Dataset simulated from my own experience as distribution and operations staff at the sub-agent. Figures follow realistic operating parameters, not real records."
     },
     {
       "slug": "finance",
-      "code": "T1-05",
+      "code": "T1-03",
       "rack": "data",
       "kind": "Simulated data",
       "year": "2026",

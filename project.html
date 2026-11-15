@@ -221,7 +221,7 @@
     else requestAnimationFrame(function () { requestAnimationFrame(function () { bars.forEach(function (b) { b.style.setProperty("--w", b.getAttribute("data-w")); }); }); });
   }
   /* old slugs that were renamed, so links already shared keep working */
-  var MOVED = { procurement: "order-anomaly" };
+  var MOVED = { procurement: "order-anomaly", "lpg-forecast": "lpg-distribution", rfm: "lpg-distribution", "ops-dashboard": "lpg-distribution" };
   var slug = q("p");
   if (MOVED[slug]) { slug = MOVED[slug]; try { history.replaceState(null, "", "project.html?p=" + encodeURIComponent(slug)); } catch (e) { } }
   S.projects().then(function (data) {
