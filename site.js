@@ -1,12 +1,7 @@
 /* Shared behaviour for every page. Plain ES2015, no libraries.
-   - the MOTION switch: html.still stops every canvas and CSS animation, remembered in localStorage, off under
-     prefers-reduced-motion, and everything pauses while the tab is hidden
-   - the SOUND switch: drives sound.js (default off, remembered, created only on the visitor's own click). While the
-     switch is on but the browser has not let audio start yet, the lamp blinks and the label says to click anywhere.
-   - where each sound plays: scanner beep on project cards and primary buttons, forklift beeper on a rack or tag filter,
-     switch clack on either switch, the rubber stamp carried across internal links, the conveyor bed while the hero
-     or the footer belt is on screen, a soft scanner beep on hovering a card or tag, a door reader on the access pass, a trolley roll while scrolling and a location scan as each section heading arrives and a tick on buttons, chips and nav
-     links (mouse only). The canvas scenes ask for their own cues (viz.js).
+   - motion: there is no switch any more (5 Dec 2026). Nothing loops by itself: the canvases move with the scroll or
+     while a card is hovered (viz.js), and one small move answers each action (a filter, a copied link, a count-up).
+     prefers-reduced-motion shows everything still. No sound.
    - page transitions: cross-document view transitions where the browser has them (site.css), otherwise a short leave
      animation on internal links; state is restored on pageshow when a page comes back from the bfcache
    - helpers shared with project.html through window.Site: escaping, **bold** markup, Code 128 barcodes, count-up,
@@ -19,105 +14,11 @@
   var doc = document.documentElement;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var Site = window.Site = {};
-  function snd() { return window.Sound || null; }
-
-  /* ---------- MOTION switch ---------- */
-  var mbtn = document.getElementById("motion"), still = false;
-  function readPref() { try { var v = localStorage.getItem("motion"); if (v === "on") return false; if (v === "off") return true; } catch (e) { } return reduce; }
-  function savePref(s) { try { localStorage.setItem("motion", s ? "off" : "on"); } catch (e) { } }
-  function applyStill(s, persist) {
-    still = s; doc.classList.toggle("still", s);
-    if (mbtn) {
-      mbtn.setAttribute("aria-pressed", s ? "false" : "true");
-      mbtn.querySelector(".txt").textContent = s ? "MOTION OFF" : "MOTION ON";
-      mbtn.setAttribute("aria-label", s ? "Motion: animations are off. Press to start them." : "Motion: animations are on. Press to stop them.");
-    }
-    [].slice.call(document.querySelectorAll("video[autoplay]")).forEach(function (v) { if (s) v.pause(); else { var p = v.play(); if (p && p.catch) p.catch(function () { }); } });
-    if (persist) savePref(s);
-    window.dispatchEvent(new Event("motionchange"));
-  }
-  Site.isStill = function () { return still || document.hidden; };
-  applyStill(readPref(), false);
-  if (mbtn) mbtn.addEventListener("click", function () { if (snd()) snd().clack(); applyStill(!still, true); });
+  /* ---------- motion: still only under prefers-reduced-motion or while the tab is hidden ---------- */
+  var still = reduce;
+  Site.isStill = function () { return reduce || document.hidden; };
+  if (reduce) [].slice.call(document.querySelectorAll("video[autoplay]")).forEach(function (v) { v.pause(); });
   document.addEventListener("visibilitychange", function () { window.dispatchEvent(new Event("motionchange")); });
-
-  /* ---------- SOUND switch ---------- */
-  var sbtn = document.getElementById("sound");
-  function paintSound() {
-    var S = snd(), on = !!(S && S.isOn()), locked = !!(on && S.isLocked && S.isLocked());
-    if (!sbtn) return;
-    sbtn.setAttribute("aria-pressed", on ? "true" : "false");
-    sbtn.classList.toggle("wait", locked);
-    sbtn.querySelector(".txt").textContent = on ? "SOUND ON" : "SOUND OFF";
-    var label = locked ? "Sound is on but the browser is waiting for a click: click, tap or press a key anywhere on the page to start it. Press this switch to mute."
-      : on ? "Sound: ambient and UI sounds are on. Press to mute them." : "Sound: sounds are off. Press to turn them on.";
-    sbtn.setAttribute("aria-label", label);
-    if (locked) sbtn.setAttribute("title", "Click anywhere to start sound"); else sbtn.removeAttribute("title");
-  }
-  if (sbtn) {
-    if (!snd()) sbtn.hidden = true;
-    else sbtn.addEventListener("click", function () {
-      var S = snd(), on = S.isOn();
-      if (on) { S.clack(); S.set(false, true); } else S.set(true, true);
-      paintSound();
-    });
-  }
-  paintSound();
-  window.addEventListener("soundchange", paintSound);
-
-  /* ---------- ambient beds: the hero conveyor and the footer belt, each only while on screen, motion on, sound on, tab visible ---------- */
-  var heroCv = document.querySelector(".hero canvas[data-scene='hero']"), beltCv = document.querySelector("canvas[data-scene='belt']"), heroOn = false, beltOn = false;
-  function updateHum() {
-    var S = snd(); if (!S) return;
-    var ok = !Site.isStill();
-    S.ambient("hero", heroOn && ok); S.ambient("belt", beltOn && ok);
-    if (!ok && S.stopCues) S.stopCues();
-  }
-  if ("IntersectionObserver" in window) {
-    if (heroCv) new IntersectionObserver(function (es) { es.forEach(function (e) { heroOn = e.isIntersecting; }); updateHum(); }, { threshold: .05 }).observe(heroCv);
-    if (beltCv) new IntersectionObserver(function (es) { es.forEach(function (e) { beltOn = e.isIntersecting; }); updateHum(); }, { threshold: .05 }).observe(beltCv);
-  }
-  window.addEventListener("motionchange", updateHum);
-  window.addEventListener("soundchange", updateHum);
-
-  /* ---------- hover sounds, mouse only: a soft scanner beep entering a card or tag, a tick entering a button, chip or nav link ---------- */
-  var lastScroll = -9;
-  window.addEventListener("scroll", function () { lastScroll = performance.now(); }, { passive: true });
-  document.addEventListener("pointerover", function (e) {
-    var S = snd(), t = e.target;
-    if (!S || e.pointerType !== "mouse" || !t || !t.closest) return;
-    if (performance.now() - lastScroll < 250) return; /* the page moved under a resting pointer, that is not a hover */
-    var key = t.closest(".btn, .qcbtn, footer a"), small = t.closest("button, .chip, nav.top ul a, .back, .allposts, .more, .pn a"), big = t.closest(".slot, .qctag, .feat, .post"), pass = t.closest(".idpass");
-    var rel = e.relatedTarget;
-    if (key && !(rel && key.contains(rel))) S.cue("button");
-    else if (key) return;
-    else if (small && !(rel && small.contains(rel))) S.cue("tick");
-    else if (big && !(rel && big.contains(rel))) S.cue("scan");
-    else if (pass && !(rel && pass.contains(rel))) S.cue("badge");
-  }, { passive: true });
-
-  /* ---------- scroll sounds: the trolley rolls while the page moves, and each section label is scanned once ---------- */
-  (function () {
-    var lastY = window.scrollY, lastT = performance.now(), v = 0, idle = null;
-    window.addEventListener("scroll", function () {
-      var S = snd(); if (!S || !S.roll) return;
-      var now = performance.now(), dt = Math.max(8, now - lastT), dy = Math.abs(window.scrollY - lastY);
-      lastY = window.scrollY; lastT = now;
-      v = v * .6 + (dy / dt * 1000) * .4;                 /* px per second, smoothed */
-      S.roll(Math.min(1, v / 2600));
-      clearTimeout(idle); idle = setTimeout(function () { v = 0; S.roll(0); }, 140);
-    }, { passive: true });
-    if (!("IntersectionObserver" in window)) return;
-    var seen = [];
-    var zio = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting || seen.indexOf(e.target) >= 0) return;
-        var S = snd();
-        if (S && S.cue && S.cue("zone")) seen.push(e.target); /* only counts as scanned once it was heard */
-      });
-    }, { threshold: .6 });
-    [].forEach.call(document.querySelectorAll(".shead, .end h2"), function (el) { zio.observe(el); });
-  })();
 
   /* ---------- page transitions ---------- */
   /* cross-document view transitions are CSS only (site.css); the fallback below is for browsers without them */
@@ -135,20 +36,8 @@
   document.addEventListener("click", function (e) {
     var a = e.target.closest ? e.target.closest("a[href]") : null;
     if (!a) return;
-    var S = snd();
-    if (S && (a.closest(".slot") || a.classList.contains("primary") || a.classList.contains("feat"))) S.beep();
-    else if (S && a.closest(".btn, .qcbtn, footer, .allposts, .post")) S.press();
-    /* a link that leaves the site (LinkedIn, GitHub, Medium, a verify page) waits a moment so the press is heard */
-    if (S && S.isOn() && !S.isLocked() && a.origin !== location.origin && !e.defaultPrevented && e.button === 0 &&
-        !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && (!a.target || a.target === "_self") && /^https?:/i.test(a.href)) {
-      e.preventDefault();
-      var out = a.href;
-      setTimeout(function () { location.href = out; }, 160);
-      return;
-    }
     if (!isInternal(a)) return;
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (S) S.carryStamp();
     if (!hasVT && !reduce && !still) {
       e.preventDefault();
       doc.classList.add("leaving");
@@ -158,7 +47,6 @@
   });
   window.addEventListener("pageshow", function (e) {
     doc.classList.remove("leaving");
-    if (e.persisted) { applyStill(readPref(), false); paintSound(); updateHum(); }
   });
 
   /* ---------- text helpers ---------- */
@@ -286,7 +174,6 @@
         var f = ch.getAttribute("data-f");
         if (ch.getAttribute("aria-pressed") === "true") return;
         chipEls.forEach(function (c) { c.setAttribute("aria-pressed", c === ch ? "true" : "false"); });
-        if (snd()) snd().beeper();
         function apply() {
           var j = 0;
           slots.forEach(function (s) {
@@ -351,6 +238,17 @@
       board.innerHTML = '<div class="rack-empty">The tag board could not be loaded. The certificates are listed on <a href="https://www.linkedin.com/in/ferdyfebrianiskandar">LinkedIn</a>.</div>';
     });
   }
+
+  /* ---------- copy a link: the button answers with a tick for a moment ---------- */
+  [].forEach.call(document.querySelectorAll("[data-copy]"), function (btn) {
+    var label = btn.querySelector(".lbl"), was = label ? label.textContent : "", timer = null;
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-copy");
+      function done() { btn.classList.add("done"); if (label) label.textContent = "Link copied"; clearTimeout(timer); timer = setTimeout(function () { btn.classList.remove("done"); if (label) label.textContent = was; }, 1800); }
+      function fallback() { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-999px;top:0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { } document.body.removeChild(ta); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    });
+  });
 
   /* ---------- nav: active section and phone menu ---------- */
   var links = [].slice.call(document.querySelectorAll("nav.top ul a[href^='#']"));

@@ -7,10 +7,14 @@
    - canvas[data-scene="hero|floor|belt"]: the background scenes. hero = racking elevation with a hoist and a conveyor
      along the bottom; floor = faint location grid with cartons moving node to node; belt = a slim conveyor in the footer.
    Palette: ink, safety orange, two greys, white. States are ink versus orange, solid versus dashed or hatched. No gradients, no shadows.
-   Off-screen canvases are idle. html.still (the motion switch), prefers-reduced-motion and a hidden tab all stop the loop
-   after one still frame. devicePixelRatio is handled and everything is redrawn once web fonts arrive.
-   Sound: the hero and floor scenes ask window.Sound.cue(name, {pan, ...}) when something happens (the hoist phases,
-   a floor carton rolling or set down). They only ask on live frames; sound.js decides whether anything plays. */
+   Nothing loops by itself (5 Dec 2026). Three clocks drive the canvases:
+   - the belt clock moves with the page scroll (down = forward, up = back) and glides to a stop, so the hero conveyor,
+     the footer belt and the floor cartons move only while the visitor moves the page
+   - the hoist clock runs one pick after the hero first shows, then the hoist rests
+   - each project sketch has its own clock: it runs while the pointer or focus is on its card, and for a few seconds
+     after it scrolls into view
+   Off-screen canvases are idle, the frame loop stops when nothing moves, prefers-reduced-motion and a hidden tab show
+   one still frame. devicePixelRatio is handled and everything is redrawn once web fonts arrive. No sound. */
 (function () {
   var INK = "#121212", OR = "#F26419", MUT = "#5F5F5F", RULE = "#D6D6D6", WHITE = "#FFFFFF";
   var MONO = "IBM Plex Mono, Menlo, Consolas, monospace", COND = "Barlow Condensed, Arial Narrow, sans-serif";
@@ -703,7 +707,7 @@
 
   /* hero: racking elevation on the right (or below the copy on a phone), a hoist that lifts a carton from the top beam down to the conveyor */
   SC.hero = function (c, w, h, t, it) {
-    var R = it.rect, col = WHITE, prevT = it.lastT, live = liveStep(it, t);
+    var R = it.rect, col = WHITE, th = it.hoistT == null ? t : it.hoistT; /* t = belt clock, th = hoist clock */
     if (!R || R.w < 120) R = { x: w * .55, y: 40, w: w * .4, h: h - 180 };
     var yT = h - 90, yB = h - 62, floorY = h - 36, v = 55;
     var bays = R.w > 400 ? 3 : 2, fw = 10, bayW = (R.w - fw) / bays, railY = R.y + 14, rackTop = R.y + 58, rackFloor = R.y + R.h - 6, levelH = (rackFloor - rackTop) / 3;
@@ -740,11 +744,11 @@
       }
     }
     /* the hoist: instances every P seconds, each takes the carton from top slot n mod bays */
-    var P = 11, nNow = Math.floor(t / P), topY = rackTop, cW = 34, cH = 28, liftTop = railY + 22, trolleyX = dropX, cableTo = railY + 8, empty = {};
+    var P = 11, nNow = Math.floor(th / P), topY = rackTop, cW = 34, cH = 28, liftTop = railY + 22, trolleyX = dropX, cableTo = railY + 8, empty = {};
     var inst = [];
     for (var n = nNow - 2; n <= nNow; n++) {
       if (n < 0) continue;
-      var u = t - n * P, slot = ((n % bays) + bays) % bays, sx = R.x + fw + slot * bayW + (bayW - fw) / 2, cx, cy;
+      var u = th - n * P, slot = ((n % bays) + bays) % bays, sx = R.x + fw + slot * bayW + (bayW - fw) / 2, cx, cy;
       var palY = topY - 8, restY = palY - cH;
       if (u < 2.4 || (u >= 2.4 && u < 9)) empty[slot] = u < 2.4 ? 0 : 1; /* slot carton present until 2.4, absent until 9 */
       if (u >= 9) empty[slot] = 2 + eo((u - 9) / 1.4); /* restocking */
@@ -753,20 +757,8 @@
       else if (u < 3.6) { trolleyX = sx; cy = lerp(restY, liftTop, ease((u - 2.4) / 1.2)); cableTo = cy; cx = sx; }
       else if (u < 5.6) { trolleyX = lerp(sx, dropX, ease((u - 3.6) / 2)); cx = trolleyX; cy = liftTop; cableTo = cy; }
       else if (u < 7) { trolleyX = dropX; cx = dropX; cy = lerp(liftTop, yT - cH - 1, ease((u - 5.6) / 1.4)); cableTo = cy; }
-      else { cx = dropX + v * (u - 7); cy = yT - cH - 1; if (u < 7.8) { cableTo = lerp(yT - cH - 1, railY + 8, ease((u - 7) / .8)); trolleyX = dropX; } }
+      else { if (it.landT == null) it.landT = t - (u - 7); cx = dropX + v * (t - it.landT); cy = yT - cH - 1; /* once landed the carton rides the belt clock */ if (u < 7.8) { cableTo = lerp(yT - cH - 1, railY + 8, ease((u - 7) / .8)); trolleyX = dropX; } }
       inst.push({ u: u, cx: cx, cy: cy });
-    }
-    /* sound cues for the current hoist, fired once when its phase time crosses a threshold (lastU < threshold <= u).
-       The trolley motor runs while it travels, the winch while the cable moves, the latch grabs at 2.4, the carton lands at 7. */
-    if (live) {
-      var uN = t - nNow * P, uL = prevT - nNow * P, slotN = ((nNow % bays) + bays) % bays, sxN = R.x + fw + slotN * bayW + (bayW - fw) / 2, pD = panOf(dropX, w), pS = panOf(sxN, w);
-      var cross = function (th) { return uL < th && th <= uN; };
-      if (cross(0)) cue("motor", { pan: pD, panTo: pS, dur: 1.2 });
-      if (cross(1.2)) cue("winch", { pan: pS, dur: 1.2, dir: "down" });
-      if (cross(2.4)) { cue("latch", { pan: pS }); cue("winch", { pan: pS, dur: 1.2, dir: "up" }); }
-      if (cross(3.6)) cue("motor", { pan: pS, panTo: pD, dur: 2 });
-      if (cross(5.6)) cue("winch", { pan: pD, dur: 1.4, dir: "down" });
-      if (cross(7)) { cue("thump", { pan: pD }); cue("winch", { pan: pD, dur: .8, dir: "up", gain: .6 }); }
     }
     /* pallets and resting cartons on the top beam */
     for (b = 0; b < bays; b++) {
@@ -782,7 +774,7 @@
     /* conveyor */
     conveyor(c, -10, w + 10, yT, yB, t, v, col, lw, true, it.carts, floorY);
     /* hoisted and riding cartons (drawn last, in front) */
-    inst.forEach(function (q) { if (q.u >= 2.4 && q.cx < w + 60) carton(c, q.cx - cW / 2, q.cy, cW, cH, col, lw); });
+    inst.forEach(function (q) { if (q.u >= 2.4 && q.cx < w + 60 && q.cx > -60) carton(c, q.cx - cW / 2, q.cy, cW, cH, col, lw); });
   };
 
   /* floor: a faint location grid under the white sections, with a few cartons moving node to node */
@@ -802,17 +794,13 @@
       it.movers = ms;
     }
     c.drawImage(it.grid.cv, 0, 0, w, h);
-    var dt = Math.min(.05, t - (it.last == null ? t : it.last)); it.last = t;
-    var live = liveStep(it, t);
+    var dt = Math.min(.05, Math.abs(t - (it.last == null ? t : it.last))); it.last = t;
     it.movers.forEach(function (m) {
-      var wasDwell = m.dwell > 0;
       if (m.dwell > 0) m.dwell -= dt; else m.p += m.v * dt;
-      if (live && wasDwell && m.dwell <= 0) cue("caster", { pan: panOf(m.nx * G, w) }); /* a carton starts to roll */
       if (m.p >= 1) {
         m.p = 0; m.nx += m.dx; m.ny += m.dy;
         if (m.r() < .35) { var d = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(m.r() * 4)]; m.dx = d[0]; m.dy = d[1]; m.dwell = .6 + m.r() * 1.8; } else m.dwell = m.r() < .5 ? 0 : .3 + m.r() * .8;
         if (m.nx < -1) m.nx = Math.ceil(w / G); if (m.nx > w / G + 1) m.nx = -1; if (m.ny < -1) m.ny = Math.ceil(h / G); if (m.ny > h / G + 1) m.ny = -1;
-        if (live && m.dwell > 0) cue("settle", { pan: panOf(m.nx * G, w) }); /* set down at its node */
       }
       var k = ease(m.p), x = (m.nx + m.dx * k) * G, y = (m.ny + m.dy * k) * G, s = m.s;
       c.globalAlpha = .34;
@@ -828,55 +816,89 @@
     conveyor(c, -10, w + 10, h - 26, h - 8, t, 40, WHITE, 1.5, false, it.carts, 0);
   };
 
-  /* ---------- runner: one rAF loop for every canvas on screen ---------- */
-  var items = [], start = performance.now(), running = false, STILL = 7.3, paused = 0, pausedAt = 0;
-  function isStill() { return reduce || document.hidden || (window.Site && window.Site.isStill && window.Site.isStill()) || document.documentElement.classList.contains("still"); }
-  function setup(cv) {
+  /* ---------- runner: one rAF loop, awake only while something moves ---------- */
+  var items = [], running = false, STILL = 7.3, lastFrame = 0, PLAY = 6000;
+  var belt = { pos: 200, to: 200, y: window.pageYOffset || 0 };   /* starts well above zero so scrolling back up never makes it negative */
+  var hoist = { t: 0, end: 10.6, armed: false };
+  function isStill() { return reduce || document.hidden; }
+  function sceneT(it) { if (it.scene === "hero") it.hoistT = reduce ? hoist.end : hoist.t; return belt.pos; }
+  function setup(cv, old) {
     var r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), scene = cv.getAttribute("data-scene");
     cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
-    var it = { cv: cv, c: cv.getContext("2d"), w: r.width, h: r.height, dpr: dpr, on: scene === "floor", scene: scene, fn: scene ? SC[scene] : (D[cv.getAttribute("data-viz")] || D.generic), image: cv.getAttribute("data-image") || "" };
+    var it = { cv: cv, c: cv.getContext("2d"), w: r.width, h: r.height, dpr: dpr, on: scene === "floor", scene: scene, fn: scene ? SC[scene] : (D[cv.getAttribute("data-viz")] || D.generic), image: cv.getAttribute("data-image") || "",
+      t: old ? old.t : STILL, hover: old ? old.hover : false, until: old ? old.until : 0, dirty: true };
+    if (old) { it.on = old.on; it.landT = old.landT; }
     if (scene === "hero") { var box = cv.parentElement.querySelector(".rackbox"); if (box) { var b = box.getBoundingClientRect(); it.rect = { x: b.left - r.left, y: b.top - r.top, w: b.width, h: b.height }; } }
     return it;
   }
   function draw(it, t, live) {
     if (!it.fn || it.w < 2) return;
-    it.live = !!live; /* only a frame of the running loop may fire sound cues */
+    it.live = !!live; it.dirty = false;
     var c = it.c; c.setTransform(it.dpr, 0, 0, it.dpr, 0, 0); c.clearRect(0, 0, it.w, it.h);
     c.globalAlpha = 1; c.setLineDash([]); c.lineDashOffset = 0; c.lineCap = "butt"; c.lineJoin = "miter";
     var S = Math.min(it.h / 150, 2.3);
     try { if (it.scene) it.fn(c, it.w, it.h, t, it); else it.fn(c, it.w, it.h, t, S, false, it); } catch (e) { /* a sketch must never break the page */ }
   }
-  function now() { return (performance.now() - start) / 1000 - paused; }
-  function loop() {
-    if (isStill()) { running = false; return; }
-    var any = false, t = now();
-    for (var i = 0; i < items.length; i++) if (items[i].on) { any = true; draw(items[i], t, true); }
-    if (any) requestAnimationFrame(loop); else running = false;
+  function loop(ts) {
+    if (isStill()) { running = false; lastFrame = 0; return; }
+    var dt = lastFrame ? Math.min(.05, (ts - lastFrame) / 1000) : .016; lastFrame = ts;
+    var gap = belt.to - belt.pos, moving = Math.abs(gap) > .002, settle = !moving && belt.pos !== belt.to; /* settle: one last frame exactly on target */
+    belt.pos = moving ? belt.pos + gap * Math.min(1, dt * 9) : belt.to;
+    var hoisting = hoist.armed && hoist.t < hoist.end;
+    if (hoisting) hoist.t = Math.min(hoist.end, hoist.t + dt);
+    var busy = moving || hoisting, nowMs = performance.now();
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i]; if (!it.on) continue;
+      if (it.scene) { if (it.dirty || moving || settle || (hoisting && it.scene === "hero")) draw(it, sceneT(it), true); }
+      else if (it.hover || nowMs < it.until) { it.t += dt; busy = true; draw(it, it.t, true); }
+      else if (it.dirty) draw(it, it.t, false);
+    }
+    if (busy) requestAnimationFrame(loop); else { running = false; lastFrame = 0; }
   }
-  function wake() { if (!running && !isStill()) { running = true; requestAnimationFrame(loop); } }
-  function stills() { var t = Math.max(STILL, now()); items.forEach(function (it) { draw(it, t, false); }); }
-  function resetAll() { items.forEach(function (it, i) { var on = it.on; items[i] = setup(it.cv); items[i].on = on; }); if (isStill()) stills(); else wake(); }
+  function wake() { if (!running && !isStill()) { running = true; lastFrame = 0; requestAnimationFrame(loop); } }
+  function stills() { items.forEach(function (it) { draw(it, it.scene ? sceneT(it) : it.t, false); }); }
+  function refresh() { items.forEach(function (it) { it.dirty = true; }); if (isStill()) stills(); else wake(); }
+  function resetAll() { items.forEach(function (it, i) { items[i] = setup(it.cv, it); }); refresh(); }
+  function find(cv) { for (var i = 0; i < items.length; i++) if (items[i].cv === cv) return items[i]; return null; }
   var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (es) {
-    es.forEach(function (e) { for (var i = 0; i < items.length; i++) if (items[i].cv === e.target) items[i].on = e.isIntersecting || items[i].scene === "floor"; });
+    es.forEach(function (e) {
+      var it = find(e.target); if (!it) return;
+      var was = it.on; it.on = e.isIntersecting || it.scene === "floor";
+      if (it.on && !was) {
+        it.dirty = true;
+        if (!it.scene) it.until = performance.now() + PLAY;                       /* a sketch plays briefly when it arrives */
+        else if (it.scene === "hero" && !hoist.armed) setTimeout(function () { hoist.armed = true; wake(); }, 700); /* one pick, then rest */
+      }
+    });
     wake();
   }, { rootMargin: "40px 0px" }) : null;
+  /* a sketch also plays while the pointer or keyboard focus is on its card (a touch counts as a short play) */
+  function bindHost(cv) {
+    var host = cv.closest ? (cv.closest(".slot") || cv.parentElement) : cv.parentElement; if (!host || cv.getAttribute("data-scene")) return;
+    host.addEventListener("pointerenter", function (e) { var it = find(cv); if (!it || reduce) return; if (e.pointerType === "mouse") it.hover = true; else it.until = performance.now() + PLAY; wake(); });
+    host.addEventListener("pointerleave", function () { var it = find(cv); if (it) it.hover = false; });
+    host.addEventListener("focusin", function () { var it = find(cv); if (!it || reduce) return; it.until = performance.now() + PLAY; wake(); });
+  }
   function scan() {
     var cvs = [].slice.call(document.querySelectorAll("canvas[data-viz],canvas[data-scene]"));
     items = items.filter(function (it) { return cvs.indexOf(it.cv) >= 0 && document.contains(it.cv); });
     cvs.forEach(function (cv) {
-      for (var i = 0; i < items.length; i++) if (items[i].cv === cv) { if (Math.abs(items[i].w - cv.getBoundingClientRect().width) > 1) { var on = items[i].on; items[i] = setup(cv); items[i].on = on; } return; }
-      var it = setup(cv); items.push(it);
-      if (io) io.observe(cv); else it.on = true;
+      var old = find(cv);
+      if (old) { if (Math.abs(old.w - cv.getBoundingClientRect().width) > 1) items[items.indexOf(old)] = setup(cv, old); return; }
+      var it = setup(cv); items.push(it); bindHost(cv);
+      if (io) io.observe(cv); else { it.on = true; if (it.scene === "hero") hoist.armed = true; }
     });
-    if (isStill()) stills(); else wake();
+    refresh();
   }
   var rt;
   window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(resetAll, 150); });
-  window.addEventListener("motionchange", function () {
-    if (isStill()) { if (!pausedAt) pausedAt = performance.now(); running = false; stills(); }
-    else { if (pausedAt) { paused += (performance.now() - pausedAt) / 1000; pausedAt = 0; } wake(); }
-  });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { MW = {}; if (isStill()) stills(); });
+  window.addEventListener("scroll", function () {
+    var y = window.pageYOffset || 0, dy = y - belt.y; belt.y = y;
+    if (reduce) return;
+    belt.to += clamp(dy, -900, 900) / 80; wake();
+  }, { passive: true });
+  window.addEventListener("motionchange", function () { if (isStill()) { running = false; lastFrame = 0; stills(); } else refresh(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { MW = {}; refresh(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan); else scan();
-  window.Viz = { draw: D, scenes: SC, scan: scan, redraw: function () { if (isStill()) stills(); else wake(); } };
+  window.Viz = { draw: D, scenes: SC, scan: scan, redraw: refresh };
 })();
