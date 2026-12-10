@@ -710,7 +710,7 @@
       ],
       "problem": {
         "title": "Generated code looks finished",
-        "text": "AI writes code that reads clean and passes the happy path. The failures hide in the cases nobody typed in: a server that never answers, a card scanned twice, a message written to slip past a filter."
+        "text": "Code can read clean and pass the happy path. The failures hide in the cases nobody typed in: a server that never answers, a card scanned twice, a message written to slip past a filter."
       },
       "approach": {
         "title": "Make every claim prove itself",
