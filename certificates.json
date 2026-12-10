@@ -2,7 +2,8 @@
   "_readme": "Every certificate on the site comes from this file. Order in the list = order on the site. How to add one: see ADD-A-PROJECT.md, section Certificates.",
   "racks": {
     "hack": "Hackathons",
-    "course": "Courses"
+    "course": "Courses",
+    "write": "Writing"
   },
   "certificates": [
     {
@@ -34,6 +35,16 @@
       "score": "100 / 100 · Rank 62 of 194",
       "url": "https://academy.dqlab.id/certificate_check/result/DQLABHCK100V3GSHPBD",
       "project": "order-anomaly"
+    },
+    {
+      "code": "QC-W01",
+      "rack": "write",
+      "title": "Content Writer Challenge",
+      "issuer": "DQLab",
+      "date": "2026-12-09",
+      "score": null,
+      "url": "cert-dqlab-content-writer.pdf",
+      "project": null
     },
     {
       "code": "QC-C01",
