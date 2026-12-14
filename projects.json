@@ -814,6 +814,146 @@
       "note": "Findings are described by what went wrong and how it was fixed, not how to repeat it. All were fixed before the campaign opened to buyers."
     },
     {
+      "slug": "partner-crm-ai",
+      "code": "R1-06",
+      "rack": "ops",
+      "kind": "Live at work · Dec 2026",
+      "year": "2026",
+      "doc": "delivery",
+      "title": "Partner pipeline",
+      "titleAccent": "with AI research",
+      "short": "Partner pipeline with AI research",
+      "summary": "A partner pipeline for two consumer brands. AI researches each lead, scores the fit and drafts the first message, and guards stop any draft that invents a number or makes an offer the brand cannot keep.",
+      "cardPoints": [
+        "**132 leads, 513 contacts** across two brands in one pipeline",
+        "Drafts only: **a person reads and presses send**"
+      ],
+      "lede": "Business development for two brands, a plush toy line and a reusable drinkware line, used to live in spreadsheets and memory. This pipeline holds every retailer, event and corporate buyer in one place, researches each one, and prepares the first message so the time goes into conversations, not into finding an email address.",
+      "meta": [
+        {
+          "label": "Stack",
+          "value": "Supabase Edge Functions, Postgres, Gmail, Claude API"
+        },
+        {
+          "label": "Scope",
+          "value": "Retail partners, events and expos, corporate gifting"
+        },
+        {
+          "label": "Users",
+          "value": "Office team, two brands in one tool"
+        }
+      ],
+      "visual": "network",
+      "visualCaption": "PIPELINE · lead, research, draft, person",
+      "numbers": [
+        {
+          "value": 132,
+          "prefix": "",
+          "suffix": "",
+          "comma": false,
+          "label": "leads across two brands"
+        },
+        {
+          "value": 513,
+          "prefix": "",
+          "suffix": "",
+          "comma": false,
+          "label": "contacts found, each with its source"
+        },
+        {
+          "value": 0.08,
+          "prefix": "US$",
+          "suffix": "",
+          "comma": false,
+          "label": "average AI cost per research or draft"
+        }
+      ],
+      "problem": {
+        "title": "Leads went cold before the first email",
+        "text": "Finding the right person at a mall gift shop, a padel club or a running event took longer than writing to them. Drafts were written from scratch each time, and an eager first message could promise something the brand does not do, such as custom logos on a product that is sold as it is."
+      },
+      "approach": {
+        "title": "Research, score, draft, then a person decides",
+        "text": "For each lead, the AI reads the partner's own site and public sources, scores the fit out of 15, lists contacts with where each one came from, and drafts a WhatsApp message and an email. Nothing is sent by the system. Every draft goes through rule checks before it is saved, and a person reads it in the CRM and sends it from their own inbox."
+      },
+      "result": {
+        "title": "The guards earned their place",
+        "text": "On one afternoon 62 older drafts were rewritten to the new house style for US$0.51. One was refused because it contained a number that was not in the lead's data, and stayed for a person to write. The same day, research results for 27 leads were applied: scores and contacts went in, while their older drafts, written before a brand rule changed, were held back automatically instead of overwriting the corrected ones."
+      },
+      "detailTitle": "Checks every draft",
+      "detailAccent": "must pass before it is saved",
+      "details": [
+        {
+          "type": "table",
+          "columns": [
+            "Check",
+            "What it stops"
+          ],
+          "rows": [
+            [
+              "01",
+              "No invented numbers",
+              "Any figure in the draft must exist in the lead's data: dates, quantities, prices"
+            ],
+            [
+              "02",
+              "One language",
+              "Partner drafts are in English; a draft in another language is not saved over an English one"
+            ],
+            [
+              "03",
+              "Greet the team",
+              "No personal names from research in the greeting, so a wrong guess never reaches a real person"
+            ],
+            [
+              "04",
+              "Brand promises",
+              "The drinkware brand is sold as it is: no logo, co-branding, consignment or reseller offers"
+            ],
+            [
+              "05",
+              "Complete or nothing",
+              "A draft cut off mid-sentence is rejected instead of saved"
+            ]
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "title": "Score before effort",
+              "text": "Each lead gets a fit score out of 15 with the reasons, so the week starts with the leads most likely to say yes.",
+              "fix": "Two leads scored 12 and went to the top of the follow-up list."
+            },
+            {
+              "title": "Contacts with a source",
+              "text": "A phone number or email is stored with where it was found, and an official site outranks a directory.",
+              "fix": "Old contacts are kept, new ones are added, nothing is overwritten."
+            },
+            {
+              "title": "A trail for every change",
+              "text": "Applying research, rewriting a draft or moving a stage is logged with the value before and after.",
+              "fix": "Any draft can be traced back to the research that produced it."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Tested like the rest of the system",
+          "text": "The CRM is covered by 91 test files and about 700 checks. Each new check is first shown failing, then the rule it guards is broken on purpose to prove the check catches it."
+        }
+      ],
+      "tags": [
+        "Sales ops",
+        "CRM",
+        "AI agents",
+        "Postgres",
+        "Guardrails"
+      ],
+      "link": null,
+      "note": "Partner names, contacts and message texts are not shown. Figures are from the live system on 14 Dec 2026."
+    },
+    {
       "slug": "replenishment",
       "code": "S1-01",
       "rack": "hack",
