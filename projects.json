@@ -843,8 +843,8 @@
           "value": "Office team, two brands in one tool"
         }
       ],
-      "visual": "network",
-      "visualCaption": "PIPELINE · lead, research, draft, person",
+      "visual": "pipe",
+      "visualCaption": "PIPELINE · lead to a person, past the guard",
       "numbers": [
         {
           "value": 132,

@@ -1,7 +1,7 @@
 /* Every canvas on the site, drawn from one requestAnimationFrame loop.
    Two kinds of canvas:
    - canvas[data-viz="name"]: the small animated sketch on a project card and at the top of a project page.
-     Named sketches: ledger, po, repl, basket, anom, lpg, fc, rfm, dash, fin, release, inbox.
+     Named sketches: ledger, po, repl, basket, anom, lpg, fc, rfm, dash, fin, release, inbox, pipe.
      Generic sketches for future projects: line, bars, network, lanes, scatter, clusters, dashboard, document, image.
      An unknown or missing name falls back to "generic", a rack map that fills and empties.
    - canvas[data-scene="hero|floor|belt"]: the background scenes. hero = racking elevation with a hoist and a conveyor
@@ -673,6 +673,46 @@
   };
 
   /* 13. Generic fallback: a rack map where slots fill and empty, in ink and orange. */
+  /* 16. Partner pipeline: each lead card travels LEAD, RESEARCH (gets a score out of 15), DRAFT, then a guard gate.
+     Most pass to a person (orange: a person sends). One in five is held at the gate because the draft had a number
+     that is not in the lead's data. A sent stack and a held stack fill, then clear. */
+  D.pipe = function (c, w, h, t, S) {
+    S = Math.min(S, w / 300);
+    var big = S > 1.4 && w > 460, pad = 12 * S, cw = 22 * S, ch = 14 * S, SL = 1.9, HELD = [0, 0, 0, 1, 0, 0, 0, 0, 1, 0], M = HELD.length;
+    var y = h * .5, L = pad + cw * .6, R = w - pad - cw * .6, xs = [L, lerp(L, R, .33), lerp(L, R, .62), R];
+    var names = ["LEAD", "RESEARCH", "DRAFT", "PERSON"], gx = lerp(xs[2], xs[3], .5), held = HELD.slice(), n = Math.floor(t / SL), s = t % SL;
+    var cyc = Math.floor(n / M), slot = n % M, cycT = t % (SL * M), fade = 1 - sm(SL * M - .5, SL * M, cycT), fs = (big ? 9 : 7.5) * S;
+    function card(x, yy, col, fill, sc) { c.fillStyle = fill || WHITE; c.fillRect(x - cw / 2, yy - ch / 2, cw, ch); c.strokeStyle = col; c.lineWidth = 1.4; c.strokeRect(x - cw / 2, yy - ch / 2, cw, ch);
+      if (sc) txt(c, sc, x, yy, 7 * S, col === OR ? OR : INK, "center", MONO, 500); else { c.lineWidth = 1; line(c, x - cw * .3, yy - ch * .12, x + cw * .3, yy - ch * .12); line(c, x - cw * .3, yy + ch * .15, x + cw * .1, yy + ch * .15); } }
+    /* rail and stations */
+    c.strokeStyle = RULE; c.lineWidth = 1.5; dash(c, 3 * S, 3 * S); line(c, xs[0], y, xs[3], y); dash(c);
+    names.forEach(function (nm, i) { c.strokeStyle = INK; c.lineWidth = 1.5; line(c, xs[i], y + ch * .9, xs[i], y + ch * 1.4); txt(c, nm, xs[i], y + ch * 2.1, (big ? 8.5 : 7) * S, i === 3 ? OR : INK, "center", MONO, 500); });
+    /* guard gate */
+    var shut = HELD[slot] && s > 1.05 && s < 1.6;
+    c.fillStyle = shut ? OR : INK; c.fillRect(gx - 2 * S, y - ch * 1.3, 4 * S, ch * 2.6);
+    txt(c, "GUARD", gx, y - ch * 1.75, (big ? 8 : 6.5) * S, shut ? OR : MUT, "center", MONO, 500);
+    /* stacks: sent above PERSON, held under the gate */
+    var sent = 0, hold = 0; for (var j = 0; j < slot; j++) { if (HELD[j]) hold++; else sent++; }
+    if (s >= 1.6) { if (HELD[slot]) hold++; else sent++; }
+    c.globalAlpha = fade;
+    var st = Math.min(ch * .45, Math.max(2 * S, (y - ch * 1.6 - ch / 2 - pad - 12 * S) / (M - 1)));
+    for (var q = 0; q < sent; q++) card(xs[3], y - ch * 1.6 - q * st, OR, WHITE);
+    for (var k = 0; k < hold; k++) { var hx = gx - cw * .2, hy = y + ch * 1.5 + k * (ch * .45) + ch * .4; card(hx, hy, MUT, WHITE); c.strokeStyle = OR; c.lineWidth = 1.6; line(c, hx - cw * .25, hy - ch * .3, hx + cw * .25, hy + ch * .3); line(c, hx + cw * .25, hy - ch * .3, hx - cw * .25, hy + ch * .3); }
+    c.globalAlpha = 1;
+    /* the moving card */
+    var r = rng(cyc * 17 + slot * 5 + 1), score = 8 + Math.floor(r() * 5), x, yy = y, col = INK, sc = "";
+    if (s < .5) x = lerp(xs[0], xs[1], ease(s / .5));
+    else if (s < .75) { x = xs[1]; sc = Math.round(score * sm(.5, .72, s)) + "/15"; }
+    else if (s < 1.05) { x = lerp(xs[1], xs[2], ease((s - .75) / .3)); sc = score + "/15"; }
+    else if (HELD[slot]) { var p = ease((s - 1.05) / .55); x = lerp(xs[2], gx - cw * .2, p); yy = lerp(y, y + ch * 1.5 + hold * (ch * .45) + ch * .4, p); col = MUT; }
+    else { var p2 = ease((s - 1.05) / .55); x = lerp(xs[2], xs[3], p2); col = OR; yy = y - Math.sin(p2 * Math.PI) * 5 * S; }
+    if (s < 1.6) card(x, yy, col, WHITE, sc);
+    if (big && HELD[slot] && s > 1.05 && s < 1.6) txt(c, "number not in lead data", gx, y + ch * 3.2, 7.5 * S, OR, "center");
+    /* counters */
+    txt(c, "partner leads", pad, pad + 2 * S, fs, MUT);
+    txt(c, "held by guard " + (cyc * 2 + hold), w - pad, pad + 2 * S, fs, INK, "right");
+  };
+
   D.generic = function (c, w, h, t, S) {
     S = Math.min(S, w / 300);
     var pad = 14 * S, cols = Math.max(6, Math.round((w - pad * 2) / (38 * S))), rows = Math.max(3, Math.round((h - pad * 2 - 14 * S) / (30 * S)));
