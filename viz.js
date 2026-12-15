@@ -1,7 +1,7 @@
 /* Every canvas on the site, drawn from one requestAnimationFrame loop.
    Two kinds of canvas:
    - canvas[data-viz="name"]: the small animated sketch on a project card and at the top of a project page.
-     Named sketches: ledger, po, repl, basket, anom, lpg, fc, rfm, dash, fin, release, inbox, pipe.
+     Named sketches: ledger, po, repl, basket, anom, lpg, fc, rfm, dash, fin, release, inbox, pipe, twin, geo.
      Generic sketches for future projects: line, bars, network, lanes, scatter, clusters, dashboard, document, image.
      An unknown or missing name falls back to "generic", a rack map that fills and empties.
    - canvas[data-scene="hero|floor|belt"]: the background scenes. hero = racking elevation with a hoist and a conveyor
@@ -711,6 +711,83 @@
     /* counters */
     txt(c, "partner leads", pad, pad + 2 * S, fs, MUT);
     txt(c, "held by guard " + (cyc * 2 + hold), w - pad, pad + 2 * S, fs, INK, "right");
+  };
+
+  /* 17. Two brands, one control tower: items ride into one engine, which reads the rule set of the item's brand and sends
+     it to that brand's lane. Ink = brand A, orange = brand B, half-and-half = a mixed set, which follows brand A's rules. */
+  D.twin = function (c, w, h, t, S) {
+    S = Math.min(S, w / 300);
+    var big = S > 1.4 && w > 460, pad = 12 * S, cw = 20 * S, ch = 13 * S, SL = 1.6, SEQ = [0, 1, 0, 1, 1, 2, 0, 1], M = SEQ.length;
+    var yM = h * .52, yA = yM - h * .24, yB = yM + h * .24, L = pad + cw * .6, ex = w * .5, R = w - pad - cw * .6, ew = 34 * S, eh = 30 * S;
+    var n = Math.floor(t / SL), s = t % SL, slot = n % M, kind = SEQ[slot], cyc = Math.floor(n / M), fs = (big ? 8.5 : 7) * S;
+    function item(x, y, k) {
+      c.fillStyle = WHITE; c.fillRect(x - cw / 2, y - ch / 2, cw, ch);
+      if (k === 1) { c.fillStyle = OR; c.fillRect(x - cw / 2, y - ch / 2, cw, ch); }
+      if (k === 2) { c.fillStyle = OR; c.fillRect(x, y - ch / 2, cw / 2, ch); }
+      c.strokeStyle = k === 1 ? OR : INK; c.lineWidth = 1.4; c.strokeRect(x - cw / 2, y - ch / 2, cw, ch);
+    }
+    /* rails */
+    c.strokeStyle = RULE; c.lineWidth = 1.5; dash(c, 3 * S, 3 * S);
+    line(c, L, yM, ex - ew / 2, yM); line(c, ex + ew / 2, yA, R, yA); line(c, ex + ew / 2, yB, R, yB); dash(c);
+    c.strokeStyle = INK; c.lineWidth = 1.2; line(c, ex + ew / 2, yM - eh * .3, ex + ew * .9, yA); line(c, ex + ew / 2, yM + eh * .3, ex + ew * .9, yB);
+    txt(c, "BRAND A", R, yA - ch * 1.3, fs, INK, "right", MONO, 500); txt(c, "BRAND B", R, yB + ch * 1.4, fs, OR, "right", MONO, 500);
+    /* engine */
+    var reading = s > .55 && s < 1.0, rb = kind === 1;
+    c.fillStyle = WHITE; c.fillRect(ex - ew / 2, yM - eh / 2, ew, eh); c.strokeStyle = reading ? (rb ? OR : INK) : INK; c.lineWidth = 2; c.strokeRect(ex - ew / 2, yM - eh / 2, ew, eh);
+    txt(c, "ONE", ex, yM - eh * .16, 7 * S, INK, "center", MONO, 500); txt(c, "ENGINE", ex, yM + eh * .18, 7 * S, INK, "center", MONO, 500);
+    txt(c, reading ? (rb ? "floor 12%" : "floor 8%") : "rules by brand", ex + ew * .3, yM + eh * .5 + 10 * S, fs, reading ? (rb ? OR : INK) : MUT, "right");
+    /* done stacks at the lane ends */
+    var doneA = 0, doneB = 0; for (var j = 0; j < slot; j++) { if (SEQ[j] === 1) doneB++; else doneA++; }
+    var st = 5 * S;
+    for (var a = 0; a < doneA; a++) item(R - a * (cw * .5 + st) - cw * .2, yA, SEQ.filter(function (x) { return x !== 1; })[a] === 2 ? 2 : 0);
+    for (var b = 0; b < doneB; b++) item(R - b * (cw * .5 + st) - cw * .2, yB, 1);
+    /* moving item */
+    var x, y;
+    if (s < .55) { x = lerp(L, ex - ew / 2 - cw * .6, ease(s / .55)); y = yM; }
+    else if (s < 1.0) { x = ex - ew / 2 - cw * .6; y = yM; }
+    else { var p = ease((s - 1.0) / .55), ty = kind === 1 ? yB : yA; x = lerp(ex + ew / 2 + cw * .3, R - (kind === 1 ? doneB : doneA) * (cw * .5 + st) - cw * .2, p); y = lerp(yM, ty, Math.min(1, p * 2.2)); }
+    if (s < 1.55) item(x, y, kind);
+    if (big && kind === 2 && s > .55 && s < 1.0) txt(c, "mixed set: brand A rules", ex, yM + eh * .5 + 22 * S, 7.5 * S, MUT, "center");
+    txt(c, "one sign-in, two brands", pad, pad + 2 * S, fs, MUT);
+    txt(c, "items " + (cyc * M + slot), pad, h - pad, fs, INK);
+  };
+
+  /* 18. AI visibility check: a shopping question goes to the AI, it names brands; ours counts only if its name is in the
+     list or our own page is among the cited sources (orange). Counted by code, not by what the model claims. */
+  D.geo = function (c, w, h, t, S) {
+    S = Math.min(S, w / 300);
+    var big = S > 1.4 && w > 460, pad = 12 * S, SL = 1.8, HIT = [0, 1, 0, 0, 1, 2], M = HIT.length, fs = (big ? 8.5 : 7) * S;
+    var n = Math.floor(t / SL), s = t % SL, slot = n % M, cyc = Math.floor(n / M), fade = 1 - sm(SL * M - .5, SL * M, t % (SL * M));
+    var qx = pad, qw = w * .3, ax = w * .5, ay = h * .5, ar = Math.min(16 * S, h * .14), lx = w * .66, lw = w - pad - lx, rowH = Math.min(14 * S, (h - pad * 4) / 6);
+    /* questions on the left */
+    for (var i = 0; i < M; i++) {
+      var y = pad + 18 * S + i * rowH, on = i === slot && s < 1.6;
+      c.strokeStyle = on ? INK : RULE; c.lineWidth = on ? 1.6 : 1.1; line(c, qx, y, qx + qw * (.55 + ((i * 37) % 40) / 100), y);
+      if (i < slot || (i === slot && s >= 1.6)) { var got = HIT[i] > 0; c.fillStyle = got ? OR : WHITE; c.strokeStyle = got ? OR : MUT; c.lineWidth = 1.2; circle(c, qx + qw + 6 * S, y, 3 * S); c.fill(); c.stroke(); }
+    }
+    txt(c, "shopping questions", qx, pad + 4 * S, fs, MUT);
+    /* the AI node */
+    var think = s > .45 && s < 1.0;
+    c.strokeStyle = INK; c.lineWidth = 1.8; circle(c, ax, ay, ar); c.stroke(); txt(c, "AI", ax, ay, 9 * S, INK, "center", MONO, 500);
+    if (think) { c.strokeStyle = MUT; c.lineWidth = 1; circle(c, ax, ay, ar + 4 * S + 3 * S * Math.sin(s * 20)); c.stroke(); }
+    /* question travelling in */
+    var qy = pad + 18 * S + slot * rowH;
+    if (s < .45) { var p = ease(s / .45); c.fillStyle = INK; circle(c, lerp(qx + qw, ax - ar, p), lerp(qy, ay, p), 2.6 * S); c.fill(); }
+    /* answer list on the right: three named brands, ours is orange when it is there */
+    if (s > 1.0) {
+      var k = sm(1.0, 1.3, s), hit = HIT[slot];
+      c.globalAlpha = fade;
+      for (var r = 0; r < 3; r++) {
+        var yy = ay - rowH * 1.2 + r * rowH * 1.2, ours = (hit === 1 && r === 0) || (hit === 2 && r === 2), bw = lw * (.9 - r * .18) * k;
+        c.fillStyle = ours ? OR : WHITE; c.strokeStyle = ours ? OR : INK; c.lineWidth = 1.2; c.fillRect(lx, yy - rowH * .35, bw, rowH * .7); c.strokeRect(lx, yy - rowH * .35, bw, rowH * .7);
+        txt(c, "#" + (r + 1), lx - 4 * S, yy, 7 * S, MUT, "right");
+      }
+      c.globalAlpha = 1;
+      txt(c, hit === 1 ? "named first" : hit === 2 ? "our page cited" : "not yet", lx, ay + rowH * 2.3, fs, hit ? OR : MUT);
+    }
+    var found = 0; for (var j = 0; j < slot; j++) if (HIT[j]) found++; if (s >= 1.6 && HIT[slot]) found++;
+    txt(c, "shows up " + found + "/" + M, w - pad, pad + 4 * S, fs, INK, "right");
+    if (big) txt(c, "check " + (cyc + 1), w - pad, h - pad, 7.5 * S, MUT, "right");
   };
 
   D.generic = function (c, w, h, t, S) {

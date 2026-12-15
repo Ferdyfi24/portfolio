@@ -954,6 +954,286 @@
       "note": "Partner names, contacts and message texts are not shown. Figures are from the live system on 14 Dec 2026."
     },
     {
+      "slug": "control-tower-two-brands",
+      "code": "R1-07",
+      "rack": "ops",
+      "kind": "Live at work · Dec 2026",
+      "year": "2026",
+      "doc": "delivery",
+      "title": "One control tower,",
+      "titleAccent": "two brands",
+      "short": "One control tower, two brands",
+      "summary": "One operations tool for a plush toy line and a reusable drinkware line. One sign-in and one access model, while margin rules, sales and stock stay per brand, so a promo on one brand never borrows the other brand's numbers.",
+      "cardPoints": [
+        "Weekly stock and partner sales recap: **about 6 hours down to 6 minutes**",
+        "**8 margin rules per brand**, empty means it follows the main brand"
+      ],
+      "lede": "The second brand went live on a marketplace in December. Building a second tool would have meant two logins, two access lists and two places where a margin rule can be wrong. Instead the control tower gained a brand switch: the frame, menus and accounts are shared, and everything that is about money or stock is read per brand.",
+      "meta": [
+        {
+          "label": "Stack",
+          "value": "Supabase Edge Functions, Postgres, plain JS web app, Cloudflare Pages"
+        },
+        {
+          "label": "Scope",
+          "value": "Stock, partner sales, campaigns, pricing, CRM, access"
+        },
+        {
+          "label": "Users",
+          "value": "Office team, management, field and logistics staff"
+        }
+      ],
+      "visual": "twin",
+      "visualCaption": "ENGINE · one set of code, rules read by brand",
+      "numbers": [
+        {
+          "value": 2,
+          "prefix": "",
+          "suffix": "",
+          "comma": false,
+          "label": "brands behind one sign-in"
+        },
+        {
+          "value": 8,
+          "prefix": "",
+          "suffix": "",
+          "comma": false,
+          "label": "margin rules each brand can set"
+        },
+        {
+          "value": 6,
+          "prefix": "",
+          "suffix": " min",
+          "comma": false,
+          "label": "weekly recap, from about 6 hours"
+        }
+      ],
+      "problem": {
+        "title": "Same team, different money rules",
+        "text": "Both brands are run by the same small team, so they need the same screens and the same accounts. But the money rules differ: the minimum profit on a campaign, whether a principal pays a commission, which marketplace fees apply. A single shared setting would quietly apply one brand's floor to the other, and every promo check after that would be wrong without anyone noticing."
+      },
+      "approach": {
+        "title": "Share the frame, split the numbers",
+        "text": "Accounts, roles and per-account access are shared, so one person can work both brands with one sign-in and one set of permissions. Sales, orders and stock are queried per brand. Margin rules are stored once for the main brand, and the second brand only stores the numbers that differ. The margin engine picks the rule set from the brand of the product, so the campaign planner, the campaign tracker, price checks and promo checks all follow it without their own copies of the rules."
+      },
+      "result": {
+        "title": "A brand rule is one field, not a release",
+        "text": "Giving the drinkware brand its own voucher floor of 12% of buying cost is a settings change on its own screen, logged with who changed it and why, while the plush line keeps its 8% floor. Sets that mix both brands follow the main brand's rules, so every item in the planner is judged by exactly one rule set."
+      },
+      "detailTitle": "What is shared,",
+      "detailAccent": "and what is kept per brand",
+      "details": [
+        {
+          "type": "table",
+          "columns": [
+            "Part",
+            "How it works"
+          ],
+          "rows": [
+            [
+              "01",
+              "Sign-in and accounts",
+              "Shared. One account opens both brands, and access is managed from either side"
+            ],
+            [
+              "02",
+              "Access per account",
+              "Shared. Off, view or edit per menu, with role presets and a log of every change"
+            ],
+            [
+              "03",
+              "Sales, orders and stock",
+              "Per brand. Each side reads only its own products and its own marketplace shop"
+            ],
+            [
+              "04",
+              "Margin rules",
+              "Per brand. Empty fields follow the main brand, and the screen shows which number is in force"
+            ],
+            [
+              "05",
+              "Marketplace fees",
+              "Shared table, with exceptions by product category where a fee does not apply to a brand"
+            ]
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "title": "Empty means inherit",
+              "text": "A rule the second brand has not set reads from the main brand, never as zero.",
+              "fix": "Zero would have made every promo for that brand look safe."
+            },
+            {
+              "title": "Brand of the whole basket",
+              "text": "An order, basket or set uses the second brand's rules only when everything in it belongs to that brand.",
+              "fix": "Mixed sets follow the main brand's rules."
+            },
+            {
+              "title": "One engine, one copy",
+              "text": "Planner, tracker and price checks call the same margin function with the brand of the item.",
+              "fix": "No screen keeps its own copy of a rule that can drift."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Tested like the rest of the system",
+          "text": "The tool is covered by about 520 test files and roughly 5,500 checks. For the brand split, each check was first shown failing, then the rule was broken on purpose, for example sending the second brand's settings to the main brand's keys, to prove the check catches it."
+        }
+      ],
+      "tags": [
+        "Operations",
+        "Multi-brand",
+        "Margin rules",
+        "Postgres",
+        "Access control"
+      ],
+      "link": null,
+      "note": "Brand names, prices, partners and sales figures are not shown. The recap time is the team's own before and after. Figures as of 15 Dec 2026."
+    },
+    {
+      "slug": "ai-visibility-tracker",
+      "code": "R1-08",
+      "rack": "ops",
+      "kind": "Live at work · Dec 2026",
+      "year": "2026",
+      "doc": "delivery",
+      "title": "AI visibility",
+      "titleAccent": "tracker",
+      "short": "AI visibility tracker",
+      "summary": "More shoppers ask an AI assistant before they search a marketplace. This check asks an AI the questions shoppers ask, with web search on, and records whether either brand is named or cited, judged by code instead of by what the model says about itself.",
+      "cardPoints": [
+        "**10 shopping questions** by default, the team can edit up to 12",
+        "**Max 3 checks a day**, a repeated question set reuses the saved result"
+      ],
+      "lede": "The brands publish answer pages written for how people actually ask: a gift for a tired partner, a foldable cup for the office coffee run. Publishing is half the work. The other half is knowing, month to month, whether an AI assistant now names the brand when someone asks that question.",
+      "meta": [
+        {
+          "label": "Stack",
+          "value": "Supabase Edge Functions, Postgres, Claude API with web search"
+        },
+        {
+          "label": "Scope",
+          "value": "Generative engine optimisation (GEO) for two consumer brands"
+        },
+        {
+          "label": "Users",
+          "value": "Office team and anyone with analysis access"
+        }
+      ],
+      "visual": "geo",
+      "visualCaption": "CHECK · question in, brands out, counted by code",
+      "numbers": [
+        {
+          "value": 10,
+          "prefix": "",
+          "suffix": "",
+          "comma": false,
+          "label": "default questions, 5 per brand"
+        },
+        {
+          "value": 6,
+          "prefix": "",
+          "suffix": "",
+          "comma": false,
+          "label": "answer pages published for them"
+        },
+        {
+          "value": 3,
+          "prefix": "",
+          "suffix": "",
+          "comma": false,
+          "label": "checks a day at most"
+        }
+      ],
+      "problem": {
+        "title": "Publishing without a scoreboard",
+        "text": "Six answer pages went live across two brand sites, with structured FAQ data, sitemaps sent to Google and Bing, and AI crawlers confirmed as allowed. Nobody could say whether any of it changed what an assistant answers. Asking a model whether it recommends the brand is not a measurement either: models agree too easily."
+      },
+      "approach": {
+        "title": "Ask like a shopper, judge like an auditor",
+        "text": "Each check sends the shopping questions to an AI with web search on and asks only for the brands it would recommend and the pages it would cite. The questions never name our brands, so the model is not steered. A brand counts as shown only if its name is in the list or one of our own pages is among the sources, matched to exact domains so a lookalike domain does not count."
+      },
+      "result": {
+        "title": "Open to the team, with a cost brake",
+        "text": "Anyone with analysis access can edit the questions and run a check, and every change to the list is logged. The same questions on the same day reuse the saved answer, a changed list may be checked again, and three checks a day is the ceiling. The first monthly run becomes the baseline the answer pages are measured against."
+      },
+      "detailTitle": "Rules the check",
+      "detailAccent": "follows every time",
+      "details": [
+        {
+          "type": "table",
+          "columns": [
+            "Rule",
+            "Why"
+          ],
+          "rows": [
+            [
+              "01",
+              "Questions never name our brands",
+              "A question that names the brand measures nothing"
+            ],
+            [
+              "02",
+              "Shown means named or cited",
+              "The model's own claim that it mentioned us is ignored"
+            ],
+            [
+              "03",
+              "Exact domains only",
+              "A lookalike or a subdomain of someone else's site does not count"
+            ],
+            [
+              "04",
+              "Brand by question",
+              "A brand named under the other brand's question is not counted for it"
+            ],
+            [
+              "05",
+              "Broken answer, no error",
+              "A malformed reply counts as not shown and the screen still loads"
+            ]
+          ]
+        },
+        {
+          "type": "cards",
+          "items": [
+            {
+              "title": "Edit without a release",
+              "text": "The team writes questions the way shoppers type them, up to 12, each tagged to a brand.",
+              "fix": "Short or empty questions are refused before they are saved."
+            },
+            {
+              "title": "Cost stays small",
+              "text": "Same list, same day: the saved result is shown and the AI is not called again.",
+              "fix": "A fourth check in a day is refused until tomorrow."
+            },
+            {
+              "title": "An estimate, labelled",
+              "text": "The screen says it is an estimate of how an assistant answers, not official data from any AI company.",
+              "fix": "Answers move day to day, so it is read month to month."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Each rule has a test that was seen failing",
+          "text": "32 checks cover the tracker. The model's claim was faked, lookalike domains were added and the daily brake was removed on purpose, and each time the matching check went red."
+        }
+      ],
+      "tags": [
+        "GEO",
+        "AI search",
+        "Marketing ops",
+        "Guardrails",
+        "Postgres"
+      ],
+      "link": null,
+      "note": "Brand names, questions, answers and page addresses are not shown. Design and rules as of 15 Dec 2026; results are not published here."
+    },
+    {
       "slug": "replenishment",
       "code": "S1-01",
       "rack": "hack",
