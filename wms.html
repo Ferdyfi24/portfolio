@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Five files. Now one WMS. · Ferdy Febrian Iskandar</title>
-<meta name="description" content="Case study: connecting stock, shipments, field visits and sell-out for a plush toy brand into one WMS on Google Sheets and Apps Script.">
+<title>Six hours. Now six minutes. · Ferdy Febrian Iskandar</title>
+<meta name="description" content="Case study: one Control Tower for two consumer brands, connecting warehouse, 9 partner stores, Shopee, partner email and field visits, so the weekly recap takes minutes instead of hours.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Ferdy Febrian Iskandar">
 <meta property="og:url" content="https://ferdy-portfolio.pages.dev/wms.html">
-<meta property="og:title" content="Five files. Now one WMS.">
-<meta property="og:description" content="Case study: connecting stock, shipments, field visits and sell-out for a plush toy brand into one WMS on Google Sheets and Apps Script.">
+<meta property="og:title" content="Six hours. Now six minutes.">
+<meta property="og:description" content="Case study: one Control Tower for two consumer brands, connecting warehouse, 9 partner stores, Shopee, partner email and field visits, so the weekly recap takes minutes instead of hours.">
 <meta property="og:image" content="https://ferdy-portfolio.pages.dev/og/wms.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Five files. Now one WMS. Inbound, slots, shipments, field visits and sell-out drawn as five files joining one ledger.">
+<meta property="og:image:alt" content="Case study preview image for the Control Tower">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Five files. Now one WMS.">
-<meta name="twitter:description" content="Case study: connecting stock, shipments, field visits and sell-out for a plush toy brand into one WMS on Google Sheets and Apps Script.">
+<meta name="twitter:title" content="Six hours. Now six minutes.">
+<meta name="twitter:description" content="Case study: one Control Tower for two consumer brands, connecting warehouse, 9 partner stores, Shopee, partner email and field visits, so the weekly recap takes minutes instead of hours.">
 <meta name="twitter:image" content="https://ferdy-portfolio.pages.dev/og/wms.png">
 <meta name="theme-color" content="#F26419">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -48,9 +48,9 @@
 <main class="cs" id="cs">
   <header>
     <a class="back" href="index.html">← All projects</a>
-    <div class="eyebrow">Case study · Warehouse and retail operations · Aug to Oct 2026</div>
-    <h1>Five files.<span class="acc">Now one WMS.</span></h1>
-    <p class="lede">A plush toy brand sold through 8 stores of 3 retailers, and its stock lived in five files that never talked to each other. I connected warehouse, shipments, field visits and sell-out into one system on Google Sheets and Apps Script, as the operations lead who designed and built it.</p>
+    <div class="eyebrow">Case study · Retail operations · Aug 2026 to now</div>
+    <h1>Six hours.<span class="acc">Now six minutes.</span></h1>
+    <p class="lede">Two consumer brands sell through 9 partner stores of 4 retailers and on Shopee, out of one warehouse. Every number used to live in a different file, and every week someone stitched them together by hand. I designed and built one Control Tower that the office, the field team and both brands now run on. It began as a WMS on Google Sheets in August 2026.</p>
     <div class="who"><span><b>Ferdy Febrian Iskandar</b></span><span>Business operations</span><span>Jakarta</span></div>
   </header>
 
@@ -60,79 +60,47 @@
       <source src="ct-walkthrough.mp4" type="video/mp4">
     </video>
   </div>
-  <div class="cap">1:19 walkthrough of the Control Tower this WMS grew into, told as define, measure, analyze, improve, control. Screens come from the live tower on 19 Dec 2026. Stock, quantities and document numbers on screen are dummy values, and Rupiah amounts, lead names and staff names are blurred. The page below still describes the WMS as it stood in October 2026.</div>
+  <div class="cap">1:19 walkthrough, told as define, measure, analyze, improve, control. Screens come from the live tower on 19 Dec 2026. Stock, quantities and document numbers on screen are dummy values, and Rupiah amounts, lead names and staff names are blurred.</div>
 
   <div class="nums" aria-label="Results">
-    <div class="num"><div class="nh">On shelf · 01</div><b class="acc"><span class="sfx" style="font-size:.5em;color:var(--mut)">16% →</span> 28%</b><span>of stock on store shelves, first measured 22 Aug, 27.7% on 8 Oct</span></div>
-    <div class="num"><div class="nh">Stores · 02</div><b>8</b><span>stores across 3 retailers, served from 1 warehouse</span></div>
-    <div class="num"><div class="nh">SKU · 03</div><b>43</b><span>active SKUs on one movement ledger</span></div>
-    <div class="num"><div class="nh">Licence · 04</div><b>Rp0</b><span>licence cost per month</span></div>
+    <div class="num"><div class="nh">Weekly recap · 01</div><b class="acc">6 min</b><span>stock recap and partner sales reports, from about six hours a week by hand</span></div>
+    <div class="num"><div class="nh">Stores · 02</div><b>9</b><span>partner stores across 4 retailers, plus 2 Shopee shops</span></div>
+    <div class="num"><div class="nh">SKU · 03</div><b>166</b><span>SKUs across two brands on one tower</span></div>
+    <div class="num"><div class="nh">Tests · 04</div><b>557</b><span>automated tests every release has to pass</span></div>
   </div>
 
   <section>
-    <div class="head"><div class="eyebrow">The problem</div><h2>Five files, five answers</h2></div>
-    <div class="files">
-      <div class="file"><div class="fn"><span class="badge">XLSX</span>SKU master.xlsx</div><div class="k">Total stock</div><div class="v">2,277</div></div>
-      <div class="file"><div class="fn"><span class="badge">XLSX</span>PO principal.xlsx</div><div class="k">Incoming</div><div class="v n">+360</div></div>
-      <div class="file"><div class="fn"><span class="badge x">SHEETS</span>Stock HO</div><div class="k">Total stock</div><div class="v">2,239</div></div>
-      <div class="file"><div class="fn"><span class="badge x">SHEETS</span>Daily sales</div><div class="k">Total stock</div><div class="v">1,979</div></div>
-      <div class="file"><div class="fn"><span class="badge">XLS</span>Partner sales.xls</div><div class="k">Sold</div><div class="v n">?</div></div>
+    <div class="head"><div class="eyebrow">The problem</div><h2>Three gaps, not a lack of effort</h2></div>
+    <div class="how">
+      <div class="card"><h3>Data in silos</h3><p>Warehouse stock, store stock and marketplace orders sat in separate files. The same question got a different answer depending on which file you opened.</p></div>
+      <div class="card"><h3>Partner reports arrived late</h3><p>Retailers send sales reports by email, weekly or monthly, each in its own layout. Someone retyped them before any number could be used.</p></div>
+      <div class="card"><h3>Field visits were not logged</h3><p>Store visits were reported in chat. There was no record of what happened on the shelf, so a count that disagreed with the system had no trail.</p></div>
     </div>
-    <p class="note">The stock count on 14 August gave three different totals for the same warehouse. Every number was typed again by hand, deliveries to stores had no proof, field visits could not be checked, and partner reports arrived as PDF or Excel in a different shape each time. So the ask was simple: connect it all.</p>
+    <p class="note">Before the tower nobody had measured the cost. Stock recap and partner sales reports together took about six hours a week, by hand.</p>
   </section>
 
   <section>
-    <div class="head"><div class="eyebrow">What I built</div><h2>One flow, shelf to sell-out</h2></div>
-    <div class="flow">
-      <article class="mv2">
-        <div class="txt"><div class="slot2"><i>1</i><span>INBOUND</span></div><h3>Every carton gets a slot</h3>
-          <p>The principal's PO lands in X-IN. Each carton is scanned into a rack location, and anything not put away stays visible as overflow.</p></div>
-        <figure class="shot"><div class="win"><div class="tb"><span></span><span></span><span></span></div><img src="r1.jpg" alt="Warehouse condition page with stock at HO, storage and overflow totals" loading="lazy" width="1280" height="607"></div><figcaption>Warehouse condition: scans feed the location master.</figcaption></figure>
-      </article>
-      <article class="mv2">
-        <div class="txt"><div class="slot2"><i>2</i><span>WAREHOUSE CONDITION</span></div><h3>Every shelf, accounted for</h3>
-          <p>A live map of racks, tables and stacks with fill levels. Quantity per rack has to match HO stock, and every count correction is logged with who, when and why.</p></div>
-        <figure class="shot"><div class="win"><div class="tb"><span></span><span></span><span></span></div><img src="r2.jpg" alt="Location map with rack slots and fill bars" loading="lazy" width="1280" height="607"></div><figcaption>Location map: slot, SKU, quantity against capacity.</figcaption></figure>
-      </article>
-      <article class="mv2">
-        <div class="txt"><div class="slot2"><i>3</i><span>OUTBOUND</span></div><h3>Pick, pack, prove it</h3>
-          <p>Pickers scan the slot first, then the SKU. A delivery order cannot be issued when the store requires a PO number and none is entered.</p></div>
-        <figure class="shot"><div class="win"><div class="tb"><span></span><span></span><span></span></div><img src="r3.jpg" alt="Warehouse outbound page with picking, packing, staging, transit and delivered counts" loading="lazy" width="1280" height="607"></div><figcaption>Outbound: picking to delivered.</figcaption></figure>
-      </article>
-      <article class="mv2">
-        <div class="txt"><div class="slot2"><i>4</i><span>SHIPMENTS</span></div><h3>Closed only on receipt</h3>
-          <p>Every shipment moves through five stages and only closes when the store confirms it arrived, so a stalled parcel shows up the same day.</p></div>
-        <figure class="shot"><div class="win"><div class="tb"><span></span><span></span><span></span></div><img src="r4.jpg" alt="Shipments at a glance with open, in warehouse, on the road and received" loading="lazy" width="1280" height="607"></div><figcaption>Shipments at a glance.</figcaption></figure>
-      </article>
-      <article class="mv2">
-        <div class="txt"><div class="slot2"><i>5</i><span>FIELD OP APP</span></div><h3>From the shelf, straight to the board</h3>
-          <p>Store staff use a phone app that writes to the same ledger.</p>
-          <ul><li>Check-in only inside 300 m of the store, with a selfie</li><li>Shelf counts become ledger rows, variances flagged</li><li>Shelf photos trigger a Google Chat alert</li><li>Check-out computes hours on site</li></ul></div>
-        <figure class="shot"><div class="win"><div class="tb"><span></span><span></span><span></span></div><img src="r5.jpg" alt="Operational PIC work log with days worked, stores visited and selfies" loading="lazy" width="1280" height="607"></div><figcaption>Field work log, counted from the app.</figcaption></figure>
-      </article>
-      <article class="mv2">
-        <div class="txt"><div class="slot2"><i>6</i><span>SELL-OUT</span></div><h3>Every sale, one ledger</h3>
-          <p>Partner sales reports in PDF or Excel are read into ledger rows, so sell-out per store and SKU is visible, including the SKUs that never sold.</p></div>
-        <figure class="shot"><div class="win"><div class="tb"><span></span><span></span><span></span></div><img src="r6.jpg" alt="SKU performance with core SKUs, never sold and share of units sold" loading="lazy" width="1280" height="540"></div><figcaption>SKU performance.</figcaption></figure>
-      </article>
-    </div>
-    <div class="board-pair">
-      <figure class="shot"><div class="win"><div class="tb"><span></span><span></span><span></span></div><img src="r8.jpg" alt="Summary page" loading="lazy" width="1280" height="607"></div><figcaption>7 · The board: summary</figcaption></figure>
-      <figure class="shot"><div class="win"><div class="tb"><span></span><span></span><span></span></div><img src="r7.jpg" alt="Inventory page showing 2,572 pieces owned and 28 percent on store shelves" loading="lazy" width="1280" height="432"></div><figcaption>7 · The board: inventory, 28% on store shelves</figcaption></figure>
-      <figure class="shot"><div class="win"><div class="tb"><span></span><span></span><span></span></div><img src="r9.jpg" alt="Sales page with monthly units and best-selling SKUs" loading="lazy" width="1280" height="540"></div><figcaption>7 · The board: sales by month and SKU</figcaption></figure>
+    <div class="head"><div class="eyebrow">What I built</div><h2>One tower, fed by what the team already uses</h2></div>
+    <div class="how">
+      <div class="card"><h3>Decisions</h3><p>One list of what needs a call today: returns not received, stock counts that disagree, transfers still waiting, partner reports that are overdue.</p></div>
+      <div class="card"><h3>Store racks and SKU aging</h3><p>What is on each partner shelf against its capacity, and which SKUs have not sold for 3, 6 or 12 months, with a suggested return or promo.</p></div>
+      <div class="card"><h3>Delivery notes to proof of delivery</h3><p>A shipment stays open until the store confirms it with a proof of delivery. Stock is received in the system only after that.</p></div>
+      <div class="card"><h3>Partner CRM</h3><p>Leads and partner email threads in one pipeline, synced from the mailbox, so a follow-up that is overdue shows up on its own.</p></div>
+      <div class="card"><h3>Field team</h3><p>Attendance, visits and shelf counts come from a phone app and land on the same tower, with count differences waiting for a decision.</p></div>
+      <div class="card"><h3>A second brand, one switch</h3><p>Stojo runs on the same tower and the same data model as Mofmofriends. Switching brand changes the data, not the tool.</p></div>
     </div>
   </section>
 
   <section>
-    <div class="head"><div class="eyebrow">How I built it</div><h2>Built by ops, powered by AI</h2></div>
+    <div class="head"><div class="eyebrow">How I built it</div><h2>Rules first, then code</h2></div>
     <div class="how">
       <div class="card"><h3>I own the rules</h3><p>The data model and the business rules that must never break are mine. A few of them:</p>
-        <div class="rule">No PO number, no delivery order.</div>
+        <div class="rule">Stock is received only after the store confirms with a proof of delivery.</div>
         <div class="rule">A count correction is logged, never overwritten.</div>
-        <div class="rule">No check-in outside 300 m of the store.</div></div>
-      <div class="card"><h3>Rules first, then code</h3><p>I write down the behaviour and the rule first, then build the Apps Script, and every change gets a test that is first shown to fail before the fix goes in. I deploy and run production functions myself.</p></div>
-      <div class="card"><h3>Built on what the team already uses</h3><p>No new licence and no IT team. One movement ledger is the source for every number on the board.</p>
-        <div class="stack"><span>Google Sheets</span><span>Apps Script</span><span>Google Chat</span><span>Excel scan station</span></div></div>
+        <div class="rule">Cost and stock figures never reach a buyer-facing page.</div></div>
+      <div class="card"><h3>Every change gets a test</h3><p>I write down the behaviour first, then the code, and each test is shown to fail before the fix goes in. A release ships only when the whole suite passes.</p></div>
+      <div class="card"><h3>Built on what the team already uses</h3><p>The tower reads from the systems already in place instead of replacing them.</p>
+        <div class="stack"><span>Jubelio</span><span>Shopee</span><span>Gmail</span><span>Google Drive</span><span>Supabase</span><span>Apps Script</span></div></div>
     </div>
   </section>
 </main>
@@ -140,9 +108,9 @@
 <div class="hz" aria-hidden="true" style="margin-top:clamp(64px,9vw,112px)"></div>
 <footer class="csfoot">
   <div class="wrap lead">
-    <div class="big">Five files. <span class="acc">Now one WMS.</span></div>
+    <div class="big">Six hours. <span class="acc">Now six minutes.</span></div>
     <p>Ferdy Febrian Iskandar, business operations. <a href="https://www.linkedin.com/in/ferdyfebrianiskandar">LinkedIn</a> · <a href="index.html">All projects</a></p>
-    <p>Store and retailer names, values and on-screen figures in the screenshots are blurred or shown as sample data.</p>
+    <p>On-screen stock, quantities and document numbers in the video are sample data. Amounts and personal names are blurred.</p>
   </div>
   <canvas class="beltline" data-scene="belt" aria-hidden="true"></canvas>
   <div class="wrap"><span>© 2026 Ferdy Febrian Iskandar · Jakarta</span><span><a href="https://www.linkedin.com/in/ferdyfebrianiskandar">LinkedIn</a> · <a href="https://github.com/Ferdyfi24">GitHub</a> · <a href="https://medium.com/@iskandarferdy559">Medium</a></span></div>
