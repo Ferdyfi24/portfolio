@@ -19,7 +19,7 @@ Plain static site, no build step, no libraries. Deployed on Cloudflare Pages str
 - `functions/_middleware.js` with `_routes.json`: a Cloudflare Pages Function that writes each project's own title and preview image into `/project` pages for link previews, and builds `/sitemap.xml` from `projects.json`.
 - `robots.txt`, `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `og-card.png` and `og/<slug>.png` (link preview images).
 - `tools/og.mjs`: regenerates the preview images and icons with Playwright (`node tools/og.mjs og`).
-- Media: `poster-ct.jpg`, `hero-poster-ct.jpg`, `hero-loop-ct.mp4`, `ct-walkthrough.mp4` (Control Tower walkthrough, 19 Dec 2026). The older WMS videos were removed; `poster-3p.jpg`, `hero-poster-3p.jpg`, `poster.jpg`, `hero-poster.jpg`, `hero-loop.mp4` and `r1.jpg` to `r9.jpg` are no longer used by any page.
+- Media: `poster-ct.jpg`, `hero-poster-ct.jpg`, `hero-loop-ct.mp4` and `ct-walkthrough.mp4` (Control Tower walkthrough, 19 Dec 2026). The older WMS videos, posters and `r1.jpg` to `r9.jpg` were removed on the same day.
 
 ## Adding a project
 
