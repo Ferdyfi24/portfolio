@@ -1,5 +1,6 @@
 // The 3D mode of the portfolio. Runs inside town.html, which index.html shows in a frame (see mode.js).
-// Text comes from projects.json and certificates.json, the same files as the page. Only the lines below live here.
+// Text comes from projects.json, certificates.json and index.html itself (store count, writing, about), so an edit
+// there shows up here too. Only the one-line descriptions below and the 5PL building site live in this file.
 const BUILDING = { // slug: [building in world.js, what it stands for]
   'control-tower-two-brands': ['tower', 'The control tower. Both brands land here.'],
   'ledger': ['warehouse', 'The warehouse. Stock moves in and out, and nobody types the total by hand.'],
@@ -17,24 +18,32 @@ const BUILDING = { // slug: [building in world.js, what it stands for]
   'finance': ['skyline', 'The skyline at the back. Ten sectors, ten towers.']
 };
 const get = (f) => fetch(f).then((r) => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); });
-Promise.all([get('projects.json'), get('certificates.json')]).then(([pj, cj]) => {
+const page = fetch('index.html').then((r) => r.text()).then((h) => new DOMParser().parseFromString(h, 'text/html'));
+Promise.all([get('projects.json'), get('certificates.json'), page]).then(([pj, cj, pg]) => {
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const num = (n) => esc((n.prefix || '') + (n.comma ? n.value.toLocaleString('en-US') : n.value) + (n.suffix || ''));
 const MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '), when = (d) => d ? `${MON[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : '';
 let spare = 0;
 const PROJECTS = pj.projects.map((p) => { const b = BUILDING[p.slug]; return { o: b ? b[0] : spare < 2 ? 'lot' + spare++ : 'p-' + p.slug, w: b ? b[1] : '', rack: p.rack, t: esc(p.titleAccent ? `${p.title} ${p.titleAccent}` : p.short || p.title), k: esc(p.kind), s: esc(p.summary), n: (p.numbers || []).slice(0, 3).map((n) => [num(n), esc(n.label)]), g: (p.tags || []).slice(0, 5).map(esc), u: 'project.html?p=' + encodeURIComponent(p.slug), l: p.link && !/linkedin/.test(p.link.url) ? [esc(p.link.label), esc(p.link.url)] : null }; });
 const CERTS = cj.certificates.map((c) => [esc(c.title), esc(c.issuer), when(c.date), esc(c.score)]);
+// The parts that are written straight into index.html
+const txt = (e) => esc((e?.textContent || '').replace(/\s+/g, ' ').trim()), all = (q) => [...pg.querySelectorAll(q)];
+const stat = (code) => txt(all('.cnum').find((c) => txt(c.querySelector('.code')).startsWith(code))?.querySelector('b'));
+const POSTS = all('#writing .post').map((a) => ({ u: esc(a.getAttribute('href')), t: txt(a.querySelector('h3')), k: txt(a.querySelector('.eyebrow')).split(' · ').filter((x) => !/^in /i.test(x)) }));
+const paras = all('#about .about > div > .rv > p').map(txt), cut = paras[0].indexOf('. ') + 1;
+const ME = { img: esc(pg.querySelector('.bphoto img')?.getAttribute('src')), first: cut ? paras[0].slice(0, cut) : paras[0], rest: [cut ? paras[0].slice(cut + 1) : '', ...paras.slice(1)].filter(Boolean), facts: ['Now', 'Before', 'Education'].map((k) => [k, txt(all('#about .fact').find((f) => txt(f.querySelector('small')) === k)?.querySelector('div'))]).filter((f) => f[1]), cv: esc(pg.querySelector('.hero a[href*="cv/"]')?.getAttribute('href')) };
 const $ = (i) => document.getElementById(i), SITE = './';
 const link = (u, t) => `<a href="${u}">${t}</a>`;
 const EXTRA = {
   yard: { t: 'A 5PL control tower, in progress', w: 'The building site. This one is not finished yet.', html: () => `<p>The retail side of the town runs on one control tower. In logistics I am now building a second one, for trucking and FCL.</p><p style="margin-top:10px">Same way of working: write the rule first, build the smallest tool, prove the test can fail.</p><div class="go">${link(SITE + '#process', 'How I work')}</div>` },
   board: { t: 'Certificates', w: 'The notice board. ' + CERTS.length + ' tags, checked one by one.', html: () => `<ul class="list">${CERTS.map((c) => `<li><div class="r"><span>${c[0]}</span><small>${[c[1], c[3] || c[2]].filter(Boolean).join('<br>')}</small></div></li>`).join('')}</ul><div class="go">${link(SITE + '#certs', 'Verify them')}</div>` },
-  kiosk: { t: 'Writing', w: 'The kiosk. Mostly in Indonesian.', html: () => `<ul class="list"><li>${link('https://dqlab.id/kisah-sukses-ferdy-switching-karir-berkat-portofolio-hackathon-dqlab', '<span>DQLab on how I switched careers</span><small>DQLab blog<br>Dec 2026</small>')}</li><li>${link('https://medium.com/@iskandarferdy559/rekap-6-jam-jadi-6-menit-cara-gue-pakai-sql-sebagai-data-analyst-di-ritel-omnichannel-8129932712b0', '<span>Rekap 6 Jam Jadi 6 Menit: the SQL behind the weekly recap</span><small>Medium<br>Nov 2026</small>')}</li><li>${link('https://medium.com/@iskandarferdy559/dari-bisnis-lpg-keluarga-ke-python-cerita-gue-belajar-data-analyst-di-dqlab-e7cb30d461ce', '<span>Dari Bisnis LPG Keluarga ke Python</span><small>Medium</small>')}</li></ul><div class="go">${link('https://medium.com/@iskandarferdy559', 'All articles')}</div>` },
-  house: { t: 'About me', w: '', html: () => `<div class="me"><img src="ferdy-id.jpg" alt="Portrait of Ferdy Febrian Iskandar"><p class="w">I come from the business side, not software engineering.</p></div><p>My work sits where the warehouse, the stores and the numbers meet: where stock really is, whether a delivery can be proven, and whether a report can be trusted. I would rather ship a small tool that enforces one rule than a big dashboard nobody trusts.</p><h3>Now</h3><p>Business Operations, One Logistics Solutions, Jakarta. Since Aug 2026.</p><h3>Before</h3><p>Distribution and operations at an LPG distributor in West Sumatra, 2024 to 2026.</p><h3>Education</h3><p>Management, Universitas Andalas. GPA 3.79 of 4.00, Best Graduate of Class.</p><div class="go">${link('https://www.linkedin.com/in/ferdyfebrianiskandar', 'Message me on LinkedIn')}${link(SITE + 'cv/Ferdy_Febrian_Iskandar_CV_Supply_Chain.pdf', 'CV (PDF)')}${link('https://github.com/Ferdyfi24', 'GitHub')}</div>` }
+  kiosk: { t: 'Writing', w: 'The kiosk. Mostly in Indonesian.', html: () => `<ul class="list">${POSTS.map((p) => `<li>${link(p.u, `<span>${p.t}</span><small>${p.k.slice(0, 2).join('<br>')}</small>`)}</li>`).join('')}</ul><div class="go">${link(SITE + '#writing', 'All articles')}</div>` },
+  house: { t: 'About me', w: '', html: () => `<div class="me"><img src="${ME.img}" alt="Portrait of Ferdy Febrian Iskandar"><p class="w">${ME.first}</p></div>${ME.rest.map((p) => `<p style="margin-bottom:10px">${p}</p>`).join('')}${ME.facts.map((f) => `<h3>${f[0]}</h3><p>${f[1]}</p>`).join('')}<div class="go">${link('https://www.linkedin.com/in/ferdyfebrianiskandar', 'Message me on LinkedIn')}${link(ME.cv, 'CV (PDF)')}${link('https://github.com/Ferdyfi24', 'GitHub')}</div>` }
 };
 const BY = Object.fromEntries(PROJECTS.map((p) => [p.o, p])), ids = [...PROJECTS.map((p) => p.o), ...Object.keys(EXTRA)], name = (i) => (BY[i] || EXTRA[i]).t;
 const GROUPS = [...new Set(PROJECTS.map((p) => p.rack))].map((r) => [esc(pj.racks?.[r] || r), PROJECTS.filter((p) => p.rack === r).map((p) => p.o)]).concat([['More', Object.keys(EXTRA)]]);
-const LABS = [['tower', '6 h to 6 min', 'weekly recap'], ['shop', '9', 'stores'], ['gas', '250', 'LPG accounts'], ['silos', '100/100', 'Excel hackathon'], ['basket', '42,446', 'transactions'], ['islands', '38', 'provinces'], ['office', '132', 'leads']];
+const nth = (o, i) => BY[o]?.n[i]?.[0]; // the i-th number of that project in projects.json
+const LABS = [['tower', nth('tower', 2), 'weekly recap'], ['shop', stat('STORES'), 'stores'], ['gas', nth('gas', 0), 'LPG accounts'], ['silos', nth('silos', 0), 'Excel hackathon'], ['basket', nth('basket', 0), 'transactions'], ['islands', nth('islands', 0), 'provinces'], ['office', nth('office', 0), 'leads']].filter((l) => l[1]);
 
 const card = $('card'), labs = $('labs'), canvas = $('w'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const X = '<button class="x" id="close" type="button">Close</button>';
