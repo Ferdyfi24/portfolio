@@ -323,11 +323,11 @@
   };
   D.scatter = function (c, w, h, t, S) { D.anom(c, w, h, t, S, true); };
 
-  /* 6. LPG distribution: three lanes from a depot, delivery takes 1.5, 2.2 and 3.1 days. generic = "lanes" */
+  /* 6. LPG distribution: three lanes from a depot, delivery takes 1.6, 2.1 and 3.2 days. generic = "lanes" */
   D.lpg = function (c, w, h, t, S, generic) {
     S = Math.min(S, w / 300);
     var big = S > 1.4 && w > 460, pad = 12 * S, dep = 54 * S, x0 = pad + dep + 8 * S, x1 = w - pad - (big ? 96 : 58) * S, fs = 9 * S;
-    var lanes = generic ? [["1", 1.5, INK], ["2", 2.2, MUT], ["3", 3.1, OR]] : [["A", 1.5, INK], ["B", 2.2, MUT], ["C", 3.1, OR]];
+    var lanes = generic ? [["1", 1.5, INK], ["2", 2.2, MUT], ["3", 3.1, OR]] : [["A", 1.6, INK], ["B", 2.1, MUT], ["C", 3.2, OR]];
     c.fillStyle = INK; c.fillRect(pad, h * .18, dep, h * .64);
     txt(c, generic ? "ORIGIN" : "DEPOT", pad + dep / 2, h * .5, fs * .95, WHITE, "center", MONO, 500);
     lanes.forEach(function (ln, i) {

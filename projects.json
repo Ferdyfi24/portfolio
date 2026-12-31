@@ -691,7 +691,7 @@
           "prefix": "",
           "suffix": "+",
           "comma": true,
-          "label": "automated checks across 158 test files"
+          "label": "automated checks across 158 test files, as of Oct 2026"
         },
         {
           "value": 28,
@@ -1080,7 +1080,7 @@
         {
           "type": "callout",
           "title": "Tested like the rest of the system",
-          "text": "The tool is covered by about 520 test files and roughly 5,500 checks. For the brand split, each check was first shown failing, then the rule was broken on purpose, for example sending the second brand's settings to the main brand's keys, to prove the check catches it."
+          "text": "The Control Tower is covered by more than 1,000 test files. For the brand split, each check was first shown failing, then the rule was broken on purpose, for example sending the second brand's settings to the main brand's keys, to prove the check catches it."
         }
       ],
       "tags": [
@@ -1788,7 +1788,7 @@
       "summary": "One 3 kg LPG sub-agent in West Sumatra, four steps: find where distribution leaks, forecast demand per area, segment the accounts, and put it all in one app.",
       "cardPoints": [
         "**250 accounts**, 18 months, 3 areas",
-        "Delivery **1.5 vs 3.1 days**, a forecast method per area, **4 segments**, one Streamlit app"
+        "Delivery **1.6 vs 3.2 days**, 3 forecast methods against a baseline, **4 segments**, one Streamlit app"
       ],
       "lede": "A Pertamina-authorized 3 kg LPG sub-agent in Tanah Datar, West Sumatra. First I measured where distribution was uneven, leaky or slow. Then I forecast monthly demand per area, segmented the 250 accounts by how they buy, and put all three in one Streamlit app so the answers can be explored instead of read.",
       "meta": [
@@ -1843,11 +1843,11 @@
       },
       "approach": {
         "title": "Diagnose, forecast, segment, ship",
-        "text": "Step 1: demand against fulfilment, demand variance, return rate against a 0.5% per cycle benchmark, delivery speed per area. Step 2: SMA-3, WMA-3 and exponential smoothing per area, scored on MAE and MAPE. Step 3: RFM scores in quintiles, then K-Means with k = 4. Step 4: one Streamlit app with filters and a smoothing slider."
+        "text": "Step 1: demand against fulfilment, demand variance, return rate against a 0.5% per cycle benchmark, delivery speed per area. Step 2: SMA-3, WMA-3 and exponential smoothing, scored one month ahead on MAE and MAPE against a naive baseline. Step 3: RFM scores in quintiles, then K-Means with k = 4. Step 4: one Streamlit app with filters and a smoothing slider."
       },
       "result": {
         "title": "Where, how much, and for whom",
-        "text": "Delivery took about 1.5 days in Area A and 3.1 days in Area C, so effort goes to the slow fringe first. The best method per area gives a June to August 2026 projection for allocation, and four segments (Champions, Loyal, At Risk, Lost) each get their own delivery priority."
+        "text": "Delivery took about 1.6 days in Area A and 3.2 days in Area C, so effort goes to the slow fringe first. Scored one month ahead, repeating last month (7.2% MAPE) beat all three averaging methods, so that is the starting point for allocation. Four segments (Champions, Loyal, At Risk, Lost) each get their own delivery priority."
       },
       "detailTitle": "Four steps,",
       "detailAccent": "one dataset",
@@ -1862,17 +1862,17 @@
             [
               "A",
               "Urban core",
-              "About 1.5 days"
+              "About 1.6 days"
             ],
             [
               "B",
               "Semi-urban",
-              "About 2.2 days"
+              "About 2.1 days"
             ],
             [
               "C",
               "Rural fringe",
-              "About 3.1 days"
+              "About 3.2 days"
             ]
           ]
         },
