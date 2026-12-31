@@ -198,7 +198,7 @@ section.wrap{padding-top:clamp(64px,9vw,120px)}
 .rack-empty{grid-column:1/-1;padding:28px;border:2px dashed var(--ink);font:500 14px/1.5 var(--mono)}
 .noscript-rack{border:2px solid var(--ink);padding:20px;font-size:16px}
 /* a card left alone on the last row of the full rack becomes a wide pallet: label, sketch and text side by side */
-@media (min-width:981px){
+@media (min-width:981px) and (max-width:1699px){
   .rack:not(.filtered) .slot:nth-child(3n+1):last-child{grid-column:1/-1;display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1.15fr)}
   .rack:not(.filtered) .slot:nth-child(3n+1):last-child .lab{border-bottom:0;border-right:2.5px solid var(--ink);grid-template-columns:minmax(0,1fr);align-content:start;gap:14px}
   .rack:not(.filtered) .slot:nth-child(3n+1):last-child .lab .bc{text-align:left}
@@ -632,3 +632,68 @@ html.town nav.top{position:fixed;left:0;right:0}
 
 /* A long kind label (projects.json) wraps on the card instead of being cut mid-sentence */
 .slot .lab .kind{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+
+/* ---- Wide screens (31 Dec 2026). The page used to stop at 1180px, which left more than half of a 2560px monitor blank.
+   From 1500px the column follows the screen; from 1700px the lists take more columns. Laptops and phones are unchanged. ---- */
+@media (min-width:1500px){
+  .wrap{max-width:min(80vw,2000px)}
+  .hero h1{font-size:clamp(84px,5.3vw,132px)}
+  .hero p{font-size:clamp(19px,1.05vw,24px)}
+  .hero .copy{padding-bottom:26px}
+  .shead h2{font-size:clamp(54px,3.2vw,76px)}
+  .shead p{font-size:clamp(17px,.9vw,20px)}
+  .cnum b{font-size:clamp(54px,3.2vw,76px)}
+  .cnum small{font-size:clamp(14px,.7vw,16px)}
+  .end h2{font-size:clamp(84px,5.3vw,132px)}
+  .end p{font-size:clamp(18px,.95vw,22px)}
+  .end .dock{max-width:clamp(440px,27vw,660px)}
+}
+@media (min-width:1700px){
+  section.wrap{padding-top:136px}
+  .pins{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+  .feat.pin.wide{grid-column:auto;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+  .feat.pin .body h3{font-size:clamp(42px,2.3vw,56px)}
+  .feat.pin .body p{max-width:none;font-size:17px}
+
+  .rack{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .slot .viz{height:clamp(168px,8.4vw,212px)}
+  .slot p{font-size:16.5px}
+  .slot ul{font-size:15.5px}
+  /* cards left over on the last row share its full width: one card takes all of it, two take half each, of three the first takes two places */
+  .rack:not(.filtered) .slot:nth-child(4n+1):last-child{grid-column:1/-1}
+  .rack:not(.filtered) .slot:nth-child(4n+1):nth-last-child(2),
+  .rack:not(.filtered) .slot:nth-child(4n+2):last-child,
+  .rack:not(.filtered) .slot:nth-child(4n+1):nth-last-child(3){grid-column:span 2}
+  .rack:not(.filtered) .slot:nth-child(4n+1):last-child,
+  .rack:not(.filtered) .slot:nth-child(4n+1):nth-last-child(2),
+  .rack:not(.filtered) .slot:nth-child(4n+2):last-child,
+  .rack:not(.filtered) .slot:nth-child(4n+1):nth-last-child(3){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr}
+  .rack:not(.filtered) .slot:nth-child(4n+1):last-child .lab,
+  .rack:not(.filtered) .slot:nth-child(4n+1):nth-last-child(2) .lab,
+  .rack:not(.filtered) .slot:nth-child(4n+2):last-child .lab,
+  .rack:not(.filtered) .slot:nth-child(4n+1):nth-last-child(3) .lab{grid-column:1/-1}
+  .rack:not(.filtered) .slot:nth-child(4n+1):last-child .viz,
+  .rack:not(.filtered) .slot:nth-child(4n+1):nth-last-child(2) .viz,
+  .rack:not(.filtered) .slot:nth-child(4n+2):last-child .viz,
+  .rack:not(.filtered) .slot:nth-child(4n+1):nth-last-child(3) .viz{height:100%;min-height:260px;border-bottom:0;border-right:1px solid var(--rule)}
+
+  .step{grid-template-columns:120px minmax(0,3fr) minmax(0,5fr) minmax(0,4fr);padding:32px 0}
+  .step .n{font-size:84px}
+  .step h3{font-size:36px}
+  .step p{font-size:18px}
+  .step .ex{font-size:15.5px}
+
+  #writing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px}
+  #writing .shead,#writing .allposts{grid-column:1/-1}
+  #writing .allposts{justify-self:start;margin-top:28px}
+  .post{grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;gap:18px 22px;padding:22px 0 26px}
+  .post .pic{grid-area:1/1}
+  .post .go{grid-area:1/2;justify-self:end;align-self:center}
+  .post>div{grid-area:2/1/auto/-1}
+
+  .about{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
+  .idpass{max-width:360px}
+  .about>div:last-child{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,3.2vw,80px);align-items:start}
+  .about p{font-size:20px}
+  #about{padding-bottom:112px}
+}

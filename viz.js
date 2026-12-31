@@ -12,7 +12,7 @@
      the footer belt and the floor cartons move only while the visitor moves the page
    - the hoist clock runs one pick after the hero first shows, then the hoist rests
    - each project sketch has its own clock: it runs while the pointer or focus is on its card, and for a few seconds
-     after it scrolls into view
+     after it scrolls into view, then stops where its drawing is complete (REST)
    Off-screen canvases are idle, the frame loop stops when nothing moves, prefers-reduced-motion and a hidden tab show
    one still frame. devicePixelRatio is handled and everything is redrawn once web fonts arrive. No sound. */
 (function () {
@@ -136,7 +136,7 @@
     var big = S > 1.4 && w > 460, pad = 12 * S, dw = Math.round(w * (big ? .6 : .57)), lh = (h - pad * 2) / L.length;
     var fs = fitMono(c, 31, dw - pad - 14 * S, 9 * S), cw = chw(c, fs);
     var per = .75, scanT = L.length * per, hold = 2.0, fade = .6, cyc = scanT + hold + fade + .25, tt = t % cyc;
-    var scan = Math.min(tt / per, L.length), out = tt > scanT + hold ? eo((tt - scanT - hold) / fade) : 0, res = 1 - out;
+    var scan = Math.min(tt / per, L.length + 1), out = tt > scanT + hold ? eo((tt - scanT - hold) / fade) : 0, res = 1 - out;
     /* paper */
     c.fillStyle = WHITE; c.fillRect(pad, pad - 2, dw - pad, h - pad * 2 + 4);
     c.strokeStyle = INK; c.lineWidth = 1.5; c.strokeRect(pad, pad - 2, dw - pad, h - pad * 2 + 4);
@@ -937,14 +937,19 @@
   var items = [], running = false, STILL = 7.3, lastFrame = 0, PLAY = 6000;
   var belt = { pos: 200, to: 200, y: window.pageYOffset || 0 };   /* starts well above zero so scrolling back up never makes it negative */
   var hoist = { t: 0, end: 10.6, armed: false };
+  /* sketches that build up a result and then clear it: [cycle, from, to] = the seconds in which the result is complete.
+     Such a sketch stops only inside that window, so a card is never left half drawn. */
+  var REST = { po: [8.1, 5.9, 7.2], twin: [12.8, 11.8, 12.1], geo: [10.8, 8.82, 8.98], anom: [8, 5, 7.4], fc: [9.6, 6.4, 8.5], rfm: [8.8, 3.8, 7.5], fin: [10.4, 5.8, 9.3] };
+  REST.document = REST.po; REST.scatter = REST.anom; REST.line = REST.fc; REST.clusters = REST.rfm;
+  function rested(it) { var k = it.rest && it.t % it.rest[0]; return !it.rest || (k >= it.rest[1] && k <= it.rest[2]); }
   function isStill() { return reduce || document.hidden; }
   function sceneT(it) { if (it.scene === "hero") it.hoistT = reduce ? hoist.end : hoist.t; return belt.pos; }
   function setup(cv, old) {
     var r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), scene = cv.getAttribute("data-scene");
     cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
     var it = { cv: cv, c: cv.getContext("2d"), w: r.width, h: r.height, dpr: dpr, on: scene === "floor", scene: scene, fn: scene ? SC[scene] : (D[cv.getAttribute("data-viz")] || D.generic), image: cv.getAttribute("data-image") || "",
-      t: old ? old.t : STILL, hover: old ? old.hover : false, until: old ? old.until : 0, dirty: true };
-    if (old) { it.on = old.on; it.landT = old.landT; }
+      rest: scene ? null : REST[cv.getAttribute("data-viz")] || null, t: old ? old.t : STILL, hover: old ? old.hover : false, until: old ? old.until : 0, dirty: true };
+    if (old) { it.on = old.on; it.landT = old.landT; } else if (it.rest) it.t = Math.min(STILL, it.rest[2]);
     if (scene === "hero") { var box = cv.parentElement.querySelector(".rackbox"); if (box) { var b = box.getBoundingClientRect(); it.rect = { x: b.left - r.left, y: b.top - r.top, w: b.width, h: b.height }; } }
     return it;
   }
@@ -967,7 +972,7 @@
     for (var i = 0; i < items.length; i++) {
       var it = items[i]; if (!it.on) continue;
       if (it.scene) { if (it.dirty || moving || settle || (hoisting && it.scene === "hero")) draw(it, sceneT(it), true); }
-      else if (it.hover || nowMs < it.until) { it.t += dt; busy = true; draw(it, it.t, true); }
+      else if (it.hover || nowMs < it.until || !rested(it)) { it.t += dt; busy = true; draw(it, it.t, true); }
       else if (it.dirty) draw(it, it.t, false);
     }
     if (busy) requestAnimationFrame(loop); else { running = false; lastFrame = 0; }
