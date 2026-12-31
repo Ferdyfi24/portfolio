@@ -629,3 +629,6 @@ html.town nav.top{position:fixed;left:0;right:0}
 @media (max-width:1080px){.mode{margin-left:auto}}
 @media (max-width:560px){.mode .lg{display:none}.mode .sm{display:inline}.mode button{padding:0 11px;min-height:36px}.mark span{white-space:normal;font-size:14px;line-height:1.05;max-width:7.5em}nav.top .wrap{gap:10px}}
 @media print{.mode,#townframe{display:none}}
+
+/* A long kind label (projects.json) wraps on the card instead of being cut mid-sentence */
+.slot .lab .kind{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}

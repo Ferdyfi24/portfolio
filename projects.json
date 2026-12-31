@@ -1779,7 +1779,7 @@
       "slug": "lpg-distribution",
       "code": "T1-02",
       "rack": "data",
-      "kind": "Simulated data",
+      "kind": "Simulated, based on real operations",
       "year": "2026",
       "doc": "delivery",
       "title": "LPG sub-agent",
