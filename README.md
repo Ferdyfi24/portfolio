@@ -11,7 +11,7 @@ Plain static site, no build step. The page uses no libraries; the 3D mode uses T
 - `wms.html`: case study "Five files. Now one WMS." with the 2:23 walkthrough video (three problems, one WMS) and real screens.
 - `projects.json`: the single source of truth for all projects. The field reference is in the comment at the top of the script in `project.html`.
 - `mode.js`: the Page / 3D town switch in the nav. `/` opens the page, `/#town` opens the town, `/#town-shop` opens it at one building.
-- `town.html` with `town/world.js` (the 3D scene, Three.js from jsDelivr) and `town/app.js` (cards, labels, controls): the 3D mode. It reads `projects.json` and `certificates.json`, so a new project shows up by itself. Give it its own building in `BUILDING` (app.js) and `BUILD` (world.js); without one it gets a plain shed, two at most, and after that it is in the All stops list only.
+- `town.html` with `town/world.js` (the 3D scene, Three.js from jsDelivr) and `town/app.js` (cards, labels, controls): the 3D mode. It reads `projects.json`, `certificates.json` and `index.html` (store count, writing, about), so an edit there shows up in the town too, and a new project appears by itself. Give it its own building in `BUILDING` (app.js) and `BUILD` (world.js); without one it gets a plain shed, two at most, and after that it is in the All stops list only.
 - `site.css`: all styles. One safety orange, white, ink and two greys.
 - `site.js`: the MOTION and SOUND switches, page transitions, barcodes, count-up, the rack and its filters, nav.
 - `viz.js`: every canvas: the animated sketch on each card and project page, the hero racking and conveyor, the floor grid, the footer belt.
