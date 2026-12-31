@@ -55,7 +55,8 @@ const BUILD = {
     for (const x of [-2.5, 0, 2.5]) k.box(1.7, 1.9, .12, 'ink', x, .35, 2.5).box(1.4, .1, .16, 'orange', x, 1.1, 2.55).box(1.9, .18, .7, 'orange', x, 2.3, 2.8);
     for (const [x, y] of [[-2.8, .3], [-2.1, .3], [-2.45, .9], [2.3, .3]]) k.box(.6, .6, .6, 'sand', x, y, 3.05);
     for (const x of [-2.4, -.8, .8, 2.4]) k.box(1.2, .06, 1.5, 'ink', x, 3.62, 1.36);
-    const g = k.group(); g.add(put(sign('WAREHOUSE', 2.9, .52, '#fff', '#1a1614'), 0, 2.72, 2.52), put(sign('STOCK', 1.9, .7, '#1a1614', '#fff'), 3.72, 2, 0, Math.PI / 2)); return g;
+    k.box(3.6, .78, .12, 'ink', 0, 2.81, 2.92);
+    const g = k.group(); g.add(put(sign('WAREHOUSE', 3.4, .62, '#1a1614', '#fff'), 0, 3.2, 2.99), put(sign('STOCK', 1.9, .7, '#1a1614', '#fff'), 3.72, 2, 0, Math.PI / 2)); return g;
   },
   shop() {
     const k = new Kit().box(5, 3.1, 4, 'cream', 0, 0, 0).box(5.3, .35, 4.3, 'ink', 0, 3.1, 0).box(3, 1.7, .1, 'glass', -.7, .5, 2).box(1, 2, .1, 'ink', 1.7, 0, 2).box(.1, 1.7, 2.6, 'glass', 2.5, .5, 0);
@@ -108,9 +109,9 @@ const BUILD = {
     const b = new Kit().box(1.9, .5, .9, 'ink', 0, 0, 0).box(.6, .6, .6, 'white', -.55, .5, 0).box(.55, .45, .55, 'orange', .35, .5, 0).group(); g.add(b); g.userData.tick = (t) => { b.position.set(.2 + Math.sin(t * .45) * 1.5, -1 + Math.sin(t * 1.7) * .06, .3); b.rotation.y = Math.cos(t * .45) >= 0 ? 0 : Math.PI; }; return g;
   },
   gas() {
-    const k = new Kit().box(6, .2, 4.6, 'grey', 0, 0, 0).box(2.4, 2.2, 2.4, 'white', -1.6, .2, -.8).box(2.8, .25, 2.8, 'green', -1.6, 2.4, -.8).box(.9, 1.5, .08, 'ink', -1.6, .2, .42);
+    const k = new Kit().box(6, .2, 4.6, 'grey', 0, 0, 0).box(2.4, 2.2, 2.4, 'white', -1.6, .2, -.8).box(2.8, .25, 2.8, 'green', -1.6, 2.4, -.8).box(.9, 1.5, .08, 'ink', -1.6, .2, .42).box(2.2, .72, .1, 'white', -1.6, 2.62, .61);
     const cyl = (x, z, s) => k.cyl(.62 * s, 1.1 * s, 'green', x, .2, z).ball(.62 * s, 'green', x, .2 + 1.1 * s, z, .55).cyl(.32 * s, .4 * s, 'white', x, .2 + 1.35 * s, z).cyl(.1 * s, .25 * s, 'ink', x, .2 + 1.7 * s, z);
-    cyl(1.6, -.6, 1.9); for (const [x, z] of [[.2, 1.5], [1.1, 1.5], [2, 1.5], [.65, .85]]) cyl(x, z, .62); const g = k.group(); g.add(put(sign('LPG 3 KG', 1.9, .5, '#fff', '#4f8a3a'), -1.6, 2.1, .43)); return g;
+    cyl(1.6, -.6, 1.9); for (const [x, z] of [[.2, 1.5], [1.1, 1.5], [2, 1.5], [.65, .85]]) cyl(x, z, .62); const g = k.group(); g.add(put(sign('LPG 3 KG', 2, .56, '#fff', '#4f8a3a'), -1.6, 2.98, .67)); return g;
   },
   skyline() {
     const k = new Kit().box(7.6, .25, 5.6, 'grey', 0, 0, 0); [[-2.9, -1.6, 7], [-1.4, -1.7, 9], [.1, -1.6, 6.2], [1.6, -1.7, 10.5], [3, -1.5, 7.6], [-2.8, .9, 3.4], [-1.3, 1, 4.6], [.2, .9, 3], [1.6, 1, 5.4], [3, .9, 4]].forEach(([x, z, h], i) => { k.box(1.15, h, 1.4, i % 3 === 1 ? 'orange' : i % 3 ? 'cream' : 'white', x, .25, z); for (let y = 1; y < h - .4; y += .8) k.box(.75, .3, .04, i % 3 === 1 ? 'white' : 'ink', x, y, z + .71); }); return k.group();
@@ -184,12 +185,18 @@ function makeWorld(canvas, lots = 0) {
   // Marker over the chosen stop
   const mark = new Kit().add(new THREE.ConeGeometry(.55, 1.1, 4), 'ink', 0, 0, 0, Math.PI).group(); mark.visible = false; scene.add(mark);
 
-  const S = { yaw: Math.PI / 4, tyaw: Math.PI / 4, v: 30, tv: 30, at: new THREE.Vector3(), tat: new THREE.Vector3(), sx: 0, sy: 0, tsx: 0, tsy: 0, z: 1, sel: null, hov: null, W: 1, H: 1 };
-  const home = () => { const a = S.W / S.H; return Math.max(23.5, Math.min(33 / a, 35)); };
+  const S = { yaw: Math.PI / 4, tyaw: Math.PI / 4, el: .62, tel: .62, px: 0, pz: 0, // turn, tilt (0 = level, 1.57 = straight down), pan on the ground
+    v: 30, tv: 30, at: new THREE.Vector3(), tat: new THREE.Vector3(), sx: 0, sy: 0, tsx: 0, tsy: 0, z: 1, sel: null, hov: null, W: 1, H: 1 };
+  const home = () => { const a = S.W / S.H; return Math.max(23.5, 30 * Math.sin(S.tel) + 6 * Math.cos(S.tel), Math.min(33 / a, 35)); };
   const size = () => { S.W = canvas.clientWidth || 1; S.H = canvas.clientHeight || 1; R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.setSize(S.W, S.H, false); aim(); };
   // px shift keeps the chosen stop clear of the open card
   const aim = () => { const s = stops[S.sel]; if (s) { S.tv = Math.max(s.r, 7 / (S.W / S.H)) * 1.25 * S.z; } else { S.tv = home() * S.z; S.tat.set(0, 1.5, S.W > S.H ? 1.5 : 0); } };
-  const EL = .62;
+  const spin = (dx, dy) => { S.tyaw -= dx * .006; S.tel = Math.max(.16, Math.min(1.42, S.tel + dy * .005)); aim(); };
+  const slide = (dx, dy) => { // px on screen to units on the ground, so the town stays under the finger
+    const u = 2 * S.v / S.H, f = dy * u / Math.max(.3, Math.sin(S.el)), lim = (v) => Math.max(-24, Math.min(24, v));
+    S.px = lim(S.px - Math.cos(S.yaw) * dx * u - Math.sin(S.yaw) * f); S.pz = lim(S.pz + Math.sin(S.yaw) * dx * u - Math.cos(S.yaw) * f);
+  };
+  const to = new THREE.Vector3();
   const frame = (t, dt, still) => {
     const f = still ? 1 : 1 - Math.exp(-dt * 5);
     trucks.forEach((g) => { if (!still && S.sel !== 'truck') g.userData.u += dt * .022; drive(g, g.userData.u); });
@@ -197,9 +204,9 @@ function makeWorld(canvas, lots = 0) {
     const near = trucks.some((g) => Math.abs(g.position.x - PLOT.gate[0]) < 1 && Math.abs(g.position.z - PLOT.gate[1]) < 5.2);
     for (const id in stops) { const s = stops[id]; s.g.userData.tick?.(t, near); const up = id === S.sel ? .45 : id === S.hov ? .25 : 0; s.lift += (up - s.lift) * Math.min(1, f * 2); if (id !== 'truck') s.g.position.y = s.lift; }
     const s = stops[S.sel]; if (s) S.tat.set(s.c.x, s.c.y * .85, s.c.z); mark.visible = !!s; if (s) { mark.position.set(s.c.x, s.top + 1.7 + Math.sin(t * 3) * .2, s.c.z); mark.rotation.y = t; }
-    S.at.lerp(S.tat, f); S.v += (S.tv - S.v) * f; S.yaw += (S.tyaw - S.yaw) * f; S.sx += (S.tsx - S.sx) * f; S.sy += (S.tsy - S.sy) * f;
+    S.at.lerp(to.set(S.tat.x + S.px, S.tat.y, S.tat.z + S.pz), f); S.v += (S.tv - S.v) * f; S.yaw += (S.tyaw - S.yaw) * f; S.el += (S.tel - S.el) * f; S.sx += (S.tsx - S.sx) * f; S.sy += (S.tsy - S.sy) * f;
     const a = S.W / S.H, u = 2 * S.v / S.H; cam.top = S.v - S.sy * u; cam.bottom = -S.v - S.sy * u; cam.left = -S.v * a + S.sx * u; cam.right = S.v * a + S.sx * u; cam.updateProjectionMatrix();
-    cam.position.set(S.at.x + Math.sin(S.yaw) * Math.cos(EL) * 120, S.at.y + Math.sin(EL) * 120, S.at.z + Math.cos(S.yaw) * Math.cos(EL) * 120); cam.lookAt(S.at); R.render(scene, cam);
+    cam.position.set(S.at.x + Math.sin(S.yaw) * Math.cos(S.el) * 120, S.at.y + Math.sin(S.el) * 120, S.at.z + Math.cos(S.yaw) * Math.cos(S.el) * 120); cam.lookAt(S.at); R.render(scene, cam);
   };
   const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(), v3 = new THREE.Vector3();
   const pick = (x, y) => { v2.set(x / S.W * 2 - 1, 1 - y / S.H * 2); ray.setFromCamera(v2, cam); const hit = ray.intersectObjects(solid, false)[0]; if (hit) return hit.object.userData.id;
@@ -208,5 +215,5 @@ function makeWorld(canvas, lots = 0) {
   const project = (id) => { const s = stops[id]; v3.set(s.c.x, s.top + .6, s.c.z).project(cam); return [(v3.x + 1) / 2 * S.W, (1 - v3.y) / 2 * S.H]; };
   // Buildings grow out of the ground, back to front
   const rise = (p) => { for (const id in stops) { if (id === 'truck') continue; const s = stops[id], d = (s.c.x + s.c.z + 34) / 90, q = Math.max(0, Math.min(1, (p - d * .55) / .45)), e = 1 + 2.2 * (q - 1) ** 3 + 1.2 * (q - 1) ** 2; s.g.scale.y = Math.max(.001, e); } };
-  size(); return { S, stops, size, aim, frame, pick, project, rise, home };
+  size(); return { S, stops, size, aim, frame, pick, project, rise, home, spin, slide };
 }

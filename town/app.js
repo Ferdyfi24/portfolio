@@ -55,14 +55,14 @@ let W = null;
 const shift = () => { if (!W) return; const s = W.S, open = !card.hidden, small = innerWidth <= 760; s.tsx = open && !small ? 205 : 0; canvas.style.height = open && small ? `${Math.max(160, innerHeight - card.offsetHeight)}px` : ''; W.aim(); };
 const open = (html) => { card.innerHTML = html; card.hidden = false; card.scrollTop = 0; document.body.classList.add('open'); $('close').onclick = () => go(null); shift(); };
 const go = (id, quiet) => {
-  if (W) W.S.sel = id; if (W) W.S.z = 1;
+  if (W) { W.S.sel = id; W.S.z = 1; W.S.px = W.S.pz = 0; }
   if (!id) { card.hidden = true; document.body.classList.remove('open'); shift(); } else open(BY[id] ? projectCard(BY[id]) : extraCard(EXTRA[id]));
   if (!quiet && parent !== self) parent.postMessage({ town: id || '' }, '*'); // mode.js keeps the address bar in step
 };
 const step = (d) => { const i = ids.indexOf(W?.S.sel); go(ids[i < 0 ? (d > 0 ? 0 : ids.length - 1) : (i + d + ids.length) % ids.length]); };
 $('next').onclick = () => step(1); $('prev').onclick = () => step(-1); $('all').onclick = () => { if (W) W.S.sel = null; open(listCard()); };
 card.addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape') go(null); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') go(null); else if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (W && /^Arrow(Up|Down)$/.test(e.key) && !card.contains(e.target)) { e.preventDefault(); W.spin(0, e.key === 'ArrowUp' ? -30 : 30); } });
 addEventListener('message', (e) => { if (e.source === parent && e.data && typeof e.data.go === 'string') go(ids.includes(e.data.go) ? e.data.go : null, true); });
 
 try { W = makeWorld(canvas, spare); } catch (e) { console.warn(e); open(`${X}<p class="w">This browser could not draw the 3D town, so here is the list.</p>` + listCard().slice(X.length)); }
@@ -77,20 +77,22 @@ if (W) {
     for (const { id, n } of els) { const r = place(n, id, 4), bad = quiet || r[0] < 6 || r[2] > S.W - 6 || r[1] < 6 || r[3] > S.H - 6 || id === S.hov || free.some((q) => r[0] < q[2] + 6 && r[2] > q[0] - 6 && r[1] < q[3] + 6 && r[3] > q[1] - 6); n.style.visibility = bad ? 'hidden' : 'visible'; if (!bad) free.push(r); }
     if (S.hov && S.hov !== S.sel) { if (tip.dataset.i !== S.hov) { tip.dataset.i = S.hov; tip.textContent = name(S.hov); } place(tip, S.hov, 6); tip.style.visibility = 'visible'; } else tip.style.visibility = 'hidden';
   };
-  // Drag turns the town, wheel or pinch zooms, tap picks
-  const pts = new Map(); let moved = 0, gap = 0;
+  // Drag turns (sideways) and tilts (up and down); two fingers, the right button or Shift moves the town;
+  // wheel or pinch zooms; tap picks. Arrow up and down tilt too.
+  const pts = new Map(); let moved = 0, gap = 0, mid = null;
   const at = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const zoom = (k) => { S.z = Math.max(.35, Math.min(1.35, S.z * k)); W.aim(); };
-  canvas.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, at(e)); moved = 0; gap = 0; try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ } });
+  canvas.addEventListener('pointerdown', (e) => { pts.set(e.pointerId, at(e)); moved = 0; gap = 0; mid = null; try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ } });
   canvas.addEventListener('pointermove', (e) => {
     const p = at(e), o = pts.get(e.pointerId);
     if (!o) { if (e.pointerType === 'mouse') { S.hov = W.pick(...p); canvas.classList.toggle('on', !!S.hov); } return; }
     pts.set(e.pointerId, p);
-    if (pts.size === 2) { const [a, b] = [...pts.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; moved = 99; return; }
-    moved += Math.abs(p[0] - o[0]) + Math.abs(p[1] - o[1]); if (moved > 6) { canvas.classList.add('drag'); S.hov = null; S.tyaw -= (p[0] - o[0]) * .006; }
+    if (pts.size === 2) { const [a, b] = [...pts.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (gap) zoom(gap / g); if (mid) W.slide(m[0] - mid[0], m[1] - mid[1]); gap = g; mid = m; moved = 99; return; }
+    moved += Math.abs(p[0] - o[0]) + Math.abs(p[1] - o[1]); if (moved > 6) { canvas.classList.add('drag'); S.hov = null; if (e.buttons & 2 || e.shiftKey) W.slide(p[0] - o[0], p[1] - o[1]); else W.spin(p[0] - o[0], p[1] - o[1]); }
   });
-  const up = (e) => { const p = pts.get(e.pointerId); pts.delete(e.pointerId); canvas.classList.remove('drag'); if (p && moved <= 6 && e.type === 'pointerup') { const id = W.pick(...p); if (id) go(id); else if (S.sel) go(null); } };
+  const up = (e) => { const p = pts.get(e.pointerId); pts.delete(e.pointerId); canvas.classList.remove('drag'); mid = null; gap = 0; if (p && moved <= 6 && e.type === 'pointerup' && e.button !== 2) { const id = W.pick(...p); if (id) go(id); else if (S.sel) go(null); } };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', () => { S.hov = null; });
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * .001)); }, { passive: false });
 
   const ro = new ResizeObserver(() => { W.size(); if (location.search.includes('still')) W.frame(0, 0, true); }); ro.observe(canvas); addEventListener('resize', shift);
