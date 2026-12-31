@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ferdy Febrian Iskandar · 3D town</title>
+<meta name="robots" content="noindex">
+<base target="_parent">
+<script>if (self === top) location.replace("./" + (location.hash ? "#town-" + location.hash.slice(1) : "#town"))</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--o:#f26419;--ink:#1a1614;--paper:#fff;--soft:#fff1de}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--o);color:var(--ink);font:400 16px/1.5 Barlow,Arial,sans-serif;overflow:hidden}
+h1,h2,h3,button,.num,.lab{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+h1,h2,h3{font-weight:800;line-height:1;margin:0;text-transform:uppercase}p,ul,dl,dd{margin:0}
+button{font-size:18px;font-weight:700;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#w{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#w.on{cursor:pointer}#w.drag{cursor:grabbing}
+header{position:fixed;left:max(20px,env(safe-area-inset-left,0px));top:18px;width:min(400px,calc(100% - 40px));pointer-events:none}
+header h1{font-size:clamp(34px,4.6vw,56px);line-height:.92}
+header p{margin-top:10px;max-width:34ch;font-size:17px;font-weight:500;line-height:1.35;text-wrap:pretty}
+#labs{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;pointer-events:auto;border:0;padding:6px 11px 7px;background:var(--ink);color:#fff;font-size:17px;font-weight:700;line-height:1;white-space:nowrap}
+.lab b{color:#ffb27a;font-weight:800;margin-right:5px}
+#tip{pointer-events:none;background:#fff;color:var(--ink);border:2px solid var(--ink)}
+#bar{position:fixed;left:max(20px,env(safe-area-inset-left,0px));bottom:20px;display:flex;gap:8px}
+#bar button,.x{height:46px;min-width:46px;padding:0 16px;background:var(--paper);border:2px solid var(--ink)}
+#bar button:hover,.x:hover{background:var(--ink);color:#fff}
+#bar .sq{padding:0;font-size:24px}
+@media(max-width:760px){header{top:14px}header h1{font-size:32px}header p{font-size:15.5px;max-width:30ch;margin-top:7px}#bar{bottom:14px;left:14px}}
+body.open header{display:none}
+@media(max-width:760px){body.open #bar{display:none}}
+</style>
+<canvas id="w" aria-label="A small 3D town. Every building is a project. The same list is under All stops."></canvas>
+<div id="labs"></div>
+<header><h1>The same work,<br>as a small town</h1><p>Every building is a project. Pick one, or drag to walk around it.</p></header>
+<nav id="bar" aria-label="Tour"><button class="sq" id="prev" type="button" aria-label="Previous stop">←</button><button class="sq" id="next" type="button" aria-label="Next stop">→</button><button id="all" type="button">All stops</button></nav>
+
+<style>
+#card{position:fixed;right:20px;top:20px;width:390px;max-height:calc(100% - 40px);overflow:auto;background:var(--paper);border:2px solid var(--ink);padding:22px 24px 24px;box-shadow:8px 8px 0 var(--ink)}
+#card[hidden]{display:none}
+.x{position:sticky;top:0;float:right;margin:-8px -10px 6px 10px;z-index:1;height:44px;padding:0 13px}
+#card h2{font-size:34px;margin:2px 0 10px;text-wrap:balance}#card h3{font-size:21px;margin:22px 0 8px}
+.k{font-weight:600;font-size:14.5px;color:#a33d06}
+.w{font-weight:600;font-size:17px;line-height:1.35;margin-bottom:10px}
+#card dl{display:grid;gap:0;margin:18px 0;border-top:2px solid var(--ink)}
+#card dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #1a161433}
+.num{font-size:30px;font-weight:800;line-height:1;color:var(--o)}#card dt{grid-column:2;grid-row:1;font-size:15px;line-height:1.3}#card dd{grid-column:1;grid-row:1}
+.g{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none;margin-bottom:18px}.g li{background:var(--soft);padding:2px 9px;font-size:14px}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.go a{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border:2px solid var(--ink);font-weight:600;text-decoration:none;color:inherit}.go a:first-child{background:var(--ink);color:#fff}.go a:hover{background:var(--o);color:var(--ink)}
+.list{display:grid;padding:0;list-style:none}.list button,.list a,.list .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;width:100%;min-height:44px;align-items:center;text-align:left;padding:7px 0;background:none;border:0;border-bottom:1px solid #1a161433;font:500 16px/1.3 Barlow,Arial,sans-serif;color:inherit;text-decoration:none}
+.list button:hover,.list a:hover{background:var(--soft)}.list small{font-size:14px;color:#6a5a4e;text-align:right}
+.me{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:end;margin-bottom:14px}.me img{width:112px;height:150px;object-fit:cover;object-position:top;border:2px solid var(--ink);display:block}
+@media(max-width:760px){#card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:56%;border-width:2px 0 0;box-shadow:none;padding:18px 18px 24px}#card h2{font-size:29px}}
+</style>
+<section id="card" aria-live="polite" hidden></section>
+<noscript><p style="position:fixed;left:20px;bottom:90px;background:#fff;padding:16px">This town needs JavaScript. The flat version is at <a href="./">the front page</a>.</p></noscript>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="town/world.js"></script>
+<script src="town/app.js"></script>
+</body>
+</html>

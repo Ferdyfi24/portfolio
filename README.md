@@ -2,7 +2,7 @@
 
 Personal portfolio of Ferdy Febrian Iskandar: operations, supply chain and data projects.
 
-Plain static site, no build step, no libraries. Deployed on Cloudflare Pages straight from this repo, so everything sits flat at the root.
+Plain static site, no build step. The page uses no libraries; the 3D mode uses Three.js. Deployed on Cloudflare Pages straight from this repo, so everything sits flat at the root.
 
 ## Files
 
@@ -10,6 +10,8 @@ Plain static site, no build step, no libraries. Deployed on Cloudflare Pages str
 - `project.html`: one template for every project page. It reads `?p=<slug>` and renders the project as a warehouse document (stock count sheet, purchase order, picking list, delivery note or goods receipt). An unknown slug shows a "not found in this rack" page.
 - `wms.html`: case study "Five files. Now one WMS." with the 2:23 walkthrough video (three problems, one WMS) and real screens.
 - `projects.json`: the single source of truth for all projects. The field reference is in the comment at the top of the script in `project.html`.
+- `mode.js`: the Page / 3D town switch in the nav. `/` opens the page, `/#town` opens the town, `/#town-shop` opens it at one building.
+- `town.html` with `town/world.js` (the 3D scene, Three.js from jsDelivr) and `town/app.js` (cards, labels, controls): the 3D mode. It reads `projects.json` and `certificates.json`, so a new project shows up by itself. Give it its own building in `BUILDING` (app.js) and `BUILD` (world.js); without one it gets a plain shed, two at most, and after that it is in the All stops list only.
 - `site.css`: all styles. One safety orange, white, ink and two greys.
 - `site.js`: the MOTION and SOUND switches, page transitions, barcodes, count-up, the rack and its filters, nav.
 - `viz.js`: every canvas: the animated sketch on each card and project page, the hero racking and conveyor, the floor grid, the footer belt.

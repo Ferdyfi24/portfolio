@@ -614,3 +614,18 @@ section.wrap{padding-top:clamp(88px,11vw,152px)}
 @media (prefers-reduced-motion:reduce){.idpass:hover{animation:none}}
 /* baris penutup linimasa: oren kecil di atas putih cuma 3,2:1, jadi teksnya tinta; penandanya tetap kotak oren */
 .tl li.hot time,.tl li.hot b{color:var(--ink)}
+
+/* ---- Page / 3D town switch (mode.js). The town is town.html in a frame under the nav. ---- */
+.mode{display:flex;flex:none;margin-left:auto;border:2px solid var(--ink)}
+.mode button{border:0;background:var(--white);color:var(--ink);font:700 15px/1 var(--display);text-transform:uppercase;letter-spacing:.06em;padding:0 13px;min-height:38px;cursor:pointer;white-space:nowrap}
+.mode button+button{border-left:2px solid var(--ink)}
+.mode button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.mode button:not([aria-pressed="true"]):hover{background:var(--or)}
+.mode .sm{display:none}
+#townframe{position:fixed;left:0;top:var(--navh,67px);z-index:25;width:100%;height:calc(100vh - var(--navh,67px));height:calc(100dvh - var(--navh,67px));border:0;background:var(--or)}
+#townframe[hidden]{display:none}
+html.town{overflow:hidden}
+html.town nav.top{position:fixed;left:0;right:0}
+@media (max-width:1080px){.mode{margin-left:auto}}
+@media (max-width:560px){.mode .lg{display:none}.mode .sm{display:inline}.mode button{padding:0 11px;min-height:36px}.mark span{white-space:normal;font-size:14px;line-height:1.05;max-width:7.5em}nav.top .wrap{gap:10px}}
+@media print{.mode,#townframe{display:none}}
